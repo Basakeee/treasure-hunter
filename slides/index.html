@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tangle Up GDD Slides</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&display=swap">
+<style>
+html,body{margin:0;background:#05070d;color:#eef2fb;font-family:'IBM Plex Sans Thai',Arial,sans-serif}
+.bar{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;max-width:1280px;margin:0 auto;padding:14px 16px;font-size:14px}
+.bar a{color:#35d0ff}
+.deck{max-width:1280px;margin:0 auto;padding:0 16px 48px;display:flex;flex-direction:column;gap:20px}
+.frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:#0b0f1a}
+.frame>section{position:absolute;left:0;top:0;width:1920px;height:1080px;box-sizing:border-box;transform-origin:0 0;transform:scale(var(--s,.5))}
+.frame h1,.frame h2,.frame h3,.frame p{margin:0}
+.frame ul{margin:0;padding-left:1.2em}
+.frame table{border-collapse:collapse}
+.frame th,.frame td{padding:.35em .6em;border-bottom:1px solid #2a3550;vertical-align:top;font-weight:400}
+.frame th{font-weight:600}
+.frame aside{display:none}
+.frame svg{flex:none}
+.frame a{color:inherit}
+.no{position:absolute;right:10px;bottom:8px;font-size:12px;color:#9fb0d4;background:#05070dcc;padding:1px 7px;border-radius:3px}
+/* Tangle Up: LED-arena look. Dark ground, cyan and yellow are the two player colours, red is the forbidden tile. */
+section{padding:128px;background:#0b0f1a;color:#eef2fb;font-family:'IBM Plex Sans Thai',Arial,sans-serif;display:flex;flex-direction:column;gap:36px}
+.alt{background:#121a2c}
+.accent{background:#ffd43b;color:#0b0f1a}
+h1{font-family:'Chakra Petch',Arial,sans-serif;font-size:160px;font-weight:700;line-height:1;color:#eef2fb}
+h2{font-family:'Chakra Petch','IBM Plex Sans Thai',Arial,sans-serif;font-size:64px;font-weight:700;line-height:1.2}
+h3{font-family:'Chakra Petch','IBM Plex Sans Thai',Arial,sans-serif;font-size:38px;font-weight:600;line-height:1.25}
+.eyebrow{font-family:'Chakra Petch','IBM Plex Sans Thai',Arial,sans-serif;font-size:28px;font-weight:600;color:#35d0ff}
+.eyebrow-dark{font-family:'Chakra Petch','IBM Plex Sans Thai',Arial,sans-serif;font-size:28px;font-weight:600;color:#0b0f1a}
+.lead{font-size:44px;line-height:1.45}
+.body{font-size:34px;line-height:1.5}
+.small{font-size:26px;line-height:1.45;color:#9fb0d4}
+.cap{font-size:24px;line-height:1.4;color:#9fb0d4}
+.row{display:flex;flex-direction:row;gap:64px;align-items:flex-start}
+.row-tight{display:flex;flex-direction:row;gap:40px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:20px}
+.grow{flex:1}
+.card{background:#16203a;border-radius:12px;padding:36px;display:flex;flex-direction:column;gap:12px}
+.card-dark{background:#0b0f1a;color:#eef2fb;border-radius:12px;padding:36px;display:flex;flex-direction:column;gap:12px}
+.big{font-family:'Chakra Petch',Arial,sans-serif;font-size:96px;font-weight:700;line-height:1;color:#ffd43b}
+.list{font-size:34px;line-height:1.5}
+.tbl{font-size:30px;width:1664px;color:#eef2fb;font-family:'IBM Plex Sans Thai',Arial,sans-serif}
+.thead{background:#16203a}
+.legrow{display:flex;flex-direction:row;gap:24px;align-items:center}
+.sw{width:44px;height:44px;border-radius:8px}
+.leg{font-size:30px;line-height:1.3}
+.screen{background:#05070d;border-radius:16px;padding:40px;display:flex;flex-direction:column;gap:28px;width:760px;box-sizing:border-box}
+.stat{display:flex;flex-direction:column;gap:4px;flex:1}
+.statnum{font-family:'Chakra Petch',Arial,sans-serif;font-size:52px;font-weight:700;line-height:1}
+.statlab{font-size:24px;color:#9fb0d4}
+.chip{font-size:26px;font-weight:600;color:#ff9aa6;border:2px solid #ff3b52;border-radius:8px;padding:6px 16px;align-self:flex-start}
+.bar{height:14px;background:#263049;border-radius:7px}
+.barfill{height:14px;width:300px;background:#ffd43b;border-radius:7px}
+.link{font-family:'Chakra Petch',Arial,sans-serif;font-size:40px;font-weight:600;color:#35d0ff}
+
+</style>
+</head>
+<body>
+<div class="bar"><span>Tangle Up · สไลด์ 12 หน้า · เลื่อนลง หรือกดลูกศรซ้ายขวา</span><span><a href="../gdd/">GDD ฉบับเต็ม</a> · <a href="../">ลองเล่นโปรโตไทป์</a></span></div>
+<main class="deck">
+<div class="frame" id="slide-1"><section id="cover" data-transition="fade">
+<div class="row" style="align-items:center">
+<div class="col grow" style="gap:28px">
+<p class="eyebrow">ผลงานส่งประกวด The Grid Game Design Contest 2026</p>
+<h1>TANGLE UP</h1>
+<p class="lead">เกมร่วมมือบนพื้น LED<br>เหยียบจุดให้ครบพร้อมกัน<br>จุดของเราไขว้กับเพื่อน ตัวจึงพันกัน</p>
+</div>
+<svg aria-label="ท่ารูปตัว X ของผู้เล่นหนึ่งคู่ สีฟ้าและสีเหลืองอยู่คนละมุมทแยง" width="560" height="560" viewBox="0 0 112 112">
+<defs><pattern id="gcover" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="14" height="14" rx="2" fill="#1a2135"/></pattern></defs>
+<rect width="112" height="112" rx="4" fill="#05070d"/>
+<rect width="112" height="112" fill="url(#gcover)"/>
+<rect x="33" y="33" width="14" height="14" rx="2" fill="#35d0ff"/>
+<rect x="65" y="65" width="14" height="14" rx="2" fill="#35d0ff"/>
+<rect x="65" y="33" width="14" height="14" rx="2" fill="#ffd43b"/>
+<rect x="33" y="65" width="14" height="14" rx="2" fill="#ffd43b"/>
+<line x1="40" y1="40" x2="72" y2="72" stroke="#35d0ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/>
+<line x1="72" y1="40" x2="40" y2="72" stroke="#ffd43b" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/>
+</svg>
+</div>
+<aside>Tangle Up เป็นเกมร่วมมือสำหรับ The Grid ผู้เล่นจับคู่กัน จุดของสองคนวางไขว้กันเป็นรูปตัว X ทั้งทีมต้องเหยียบให้ครบพร้อมกันจึงผ่านท่า</aside>
+</section><span class="no">1 / 12</span></div>
+<div class="frame" id="slide-2"><section id="concept" class="alt" data-transition="fade">
+<p class="eyebrow">1 · ชื่อเกมและแนวคิดหลัก</p>
+<h2>จุดสองสีไขว้กันเป็นรูปตัว X<br>เหยียบครบทุกจุดพร้อมกันจึงผ่าน</h2>
+<p class="body">ผู้เล่นจับคู่กัน คนหนึ่งเหยียบจุดสีฟ้า อีกคนเหยียบจุดสีเหลือง<br>ผ่านให้ได้มากท่าที่สุดก่อนหมดเวลา ท่าจะยากขึ้นและย้ายไปทั่วสนาม</p>
+<div class="row" style="margin-top:24px">
+<div class="card grow"><p class="big">2–6</p><p class="body">คนต่อเลน<br>เล่นเป็นทีมเดียวกัน</p></div>
+<div class="card grow"><p class="big">3 นาที</p><p class="body">ต่อหนึ่งรอบ</p></div>
+<div class="card grow"><p class="big">4 เฟส</p><p class="body">ยากขึ้นตามจำนวนท่าที่ผ่าน</p></div>
+</div>
+<aside>แนวคิดหลักคือทั้งทีมต้องเหยียบจุดให้ครบในจังหวะเดียวกัน จุดของแต่ละคนอยู่มุมทแยงของกรอบเดียวกับเพื่อน ขาจึงพาดข้ามกัน</aside>
+</section><span class="no">2 / 12</span></div>
+<div class="frame" id="slide-3"><section id="players" data-transition="fade">
+<p class="eyebrow">2 · ผู้เล่นและรูปแบบสนาม</p>
+<h2>เลนเดียวช่วยกัน สองเลนแข่งกัน</h2>
+<div class="row">
+<div class="row-tight grow">
+<svg aria-label="Single Lane ผู้เล่น 6 คน สามคู่กระจายกันบนพื้น 10 คูณ 17 ช่อง" width="330" height="561" viewBox="0 0 160 272">
+<defs><pattern id="gsingle" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="14" height="14" rx="2" fill="#1a2135"/></pattern></defs>
+<rect width="160" height="272" rx="4" fill="#05070d"/>
+<rect width="160" height="272" fill="url(#gsingle)"/>
+<rect x="17" y="17" width="14" height="14" rx="2" fill="#35d0ff"/><rect x="49" y="49" width="14" height="14" rx="2" fill="#35d0ff"/>
+<rect x="49" y="17" width="14" height="14" rx="2" fill="#ffd43b"/><rect x="17" y="49" width="14" height="14" rx="2" fill="#ffd43b"/>
+<rect x="97" y="113" width="14" height="14" rx="2" fill="#35d0ff"/><rect x="129" y="145" width="14" height="14" rx="2" fill="#35d0ff"/>
+<rect x="129" y="113" width="14" height="14" rx="2" fill="#ffd43b"/><rect x="97" y="145" width="14" height="14" rx="2" fill="#ffd43b"/>
+<rect x="33" y="209" width="14" height="14" rx="2" fill="#35d0ff"/><rect x="65" y="241" width="14" height="14" rx="2" fill="#35d0ff"/>
+<rect x="65" y="209" width="14" height="14" rx="2" fill="#ffd43b"/><rect x="33" y="241" width="14" height="14" rx="2" fill="#ffd43b"/>
+</svg>
+<div class="col grow">
+<h3>Single Lane</h3>
+<p class="body">ทุกคนเป็นทีมเดียว<br>แต่ละคู่ได้ท่าของตัวเอง<br>ต้องครบทุกคู่ ท่าจึงผ่าน<br>ใช้คะแนนรวมของทีม</p>
+<p class="small">ภาพ: 6 คน สามคู่<br>จำนวนคี่ กลุ่มสุดท้ายมี 3 คน<br>เพิ่มจุดสีชมพู</p>
+</div>
+</div>
+<div class="row-tight grow">
+<svg aria-label="Cross Lane สองทีมคนละเลน ได้ท่าและตำแหน่งเดียวกัน" width="330" height="561" viewBox="0 0 160 272">
+<defs><pattern id="gcross" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="14" height="14" rx="2" fill="#1a2135"/></pattern></defs>
+<rect width="160" height="272" rx="4" fill="#05070d"/>
+<rect width="160" height="272" fill="url(#gcross)"/>
+<rect x="17" y="33" width="14" height="14" rx="2" fill="#35d0ff"/><rect x="49" y="65" width="14" height="14" rx="2" fill="#35d0ff"/>
+<rect x="49" y="33" width="14" height="14" rx="2" fill="#ffd43b"/><rect x="17" y="65" width="14" height="14" rx="2" fill="#ffd43b"/>
+<rect x="97" y="177" width="14" height="14" rx="2" fill="#35d0ff"/><rect x="129" y="209" width="14" height="14" rx="2" fill="#35d0ff"/>
+<rect x="129" y="177" width="14" height="14" rx="2" fill="#ffd43b"/><rect x="97" y="209" width="14" height="14" rx="2" fill="#ffd43b"/>
+</svg>
+<div class="col grow">
+<h3>Cross Lane</h3>
+<p class="body">สองทีม คนละเลน<br>ได้ท่าเดียวกัน พร้อมกัน<br>ทีมที่ผ่านก่อนได้โบนัส<br>คะแนนสูงกว่าชนะ</p>
+<p class="small">ภาพ: พื้นของหนึ่งทีม<br>อีกทีมเห็นท่าเดียวกัน<br>ในตำแหน่งเดียวกัน</p>
+</div>
+</div>
+</div>
+<aside>Single Lane เล่นร่วมกัน คะแนนรวม Cross Lane สองทีมได้ท่าเดียวกันในเวลาเดียวกัน ทีมที่ผ่านก่อนได้โบนัส 20 คะแนนต่อท่า จบเกมทีมคะแนนสูงกว่าชนะ เท่ากันถือว่าเสมอ</aside>
+</section><span class="no">3 / 12</span></div>
+<div class="frame" id="slide-4"><section id="howto" class="alt" data-transition="fade">
+<p class="eyebrow">3 · วิธีเล่น</p>
+<h2>หนึ่งท่า มีสามจังหวะ</h2>
+<div class="row">
+<div class="col" style="width:400px">
+<svg aria-label="จุดของท่าขึ้นบนพื้น" width="400" height="400" viewBox="0 0 112 112">
+<defs><pattern id="gstep1" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="14" height="14" rx="2" fill="#1a2135"/></pattern></defs>
+<rect width="112" height="112" rx="4" fill="#05070d"/><rect width="112" height="112" fill="url(#gstep1)"/>
+<rect x="33" y="33" width="14" height="14" rx="2" fill="#35d0ff"/><rect x="65" y="65" width="14" height="14" rx="2" fill="#35d0ff"/>
+<rect x="65" y="33" width="14" height="14" rx="2" fill="#ffd43b"/><rect x="33" y="65" width="14" height="14" rx="2" fill="#ffd43b"/>
+</svg>
+<h3>จุดขึ้นบนพื้น</h3>
+<p class="small">จอแสดงผังท่าเดียวกัน</p>
+</div>
+<div class="col" style="width:400px">
+<svg aria-label="เหยียบแล้วสามจุดเป็นสีขาว เหลือสีเหลืองหนึ่งจุด" width="400" height="400" viewBox="0 0 112 112">
+<defs><pattern id="gstep2" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="14" height="14" rx="2" fill="#1a2135"/></pattern></defs>
+<rect width="112" height="112" rx="4" fill="#05070d"/><rect width="112" height="112" fill="url(#gstep2)"/>
+<rect x="33" y="33" width="14" height="14" rx="2" fill="#ffffff"/><rect x="65" y="65" width="14" height="14" rx="2" fill="#ffffff"/>
+<rect x="65" y="33" width="14" height="14" rx="2" fill="#ffffff"/><rect x="33" y="65" width="14" height="14" rx="2" fill="#ffd43b"/>
+</svg>
+<h3>เหยียบจุดสีของตัวเอง</h3>
+<p class="small">จุดที่มีคนเหยียบเป็นสีขาว<br>ใครถึงก่อน ยืนรอเพื่อนได้</p>
+</div>
+<div class="col" style="width:400px">
+<svg aria-label="ครบทุกจุด พื้นกะพริบเขียว ท่าผ่าน" width="400" height="400" viewBox="0 0 112 112">
+<defs><pattern id="gstep3" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="14" height="14" rx="2" fill="#14402b"/></pattern></defs>
+<rect width="112" height="112" rx="4" fill="#05070d"/><rect width="112" height="112" fill="url(#gstep3)"/>
+<rect x="33" y="33" width="14" height="14" rx="2" fill="#3dff9a"/><rect x="65" y="65" width="14" height="14" rx="2" fill="#3dff9a"/>
+<rect x="65" y="33" width="14" height="14" rx="2" fill="#3dff9a"/><rect x="33" y="65" width="14" height="14" rx="2" fill="#3dff9a"/>
+</svg>
+<h3>ครบพร้อมกัน ผ่านทันที</h3>
+<p class="small">พื้นกะพริบเขียว ได้คะแนน<br>ท่าใหม่ขึ้นที่ส่วนอื่นของสนาม</p>
+</div>
+<div class="col grow">
+<p class="small">ก่อนเริ่ม: เลือกจำนวนผู้เล่น<br>บนแท็บเล็ตประจำเลน<br>แล้วเล่นท่าสอน 1 ท่า<br>โดยไม่จับเวลา</p>
+<p class="small">หมดเวลาของท่า:<br>เปลี่ยนท่าใหม่ ไม่ได้คะแนน</p>
+<p class="small">ครบ 3 นาที: จอแสดง<br>จำนวนท่าและคะแนนรวม</p>
+</div>
+</div>
+<aside>ลำดับเต็ม: เลือกจำนวนผู้เล่นบนแท็บเล็ต จับคู่และตกลงสี เล่นท่าสอนหนึ่งท่า เริ่มจับเวลาสามนาที เหยียบจุดสีของตัวเอง ครบทุกจุดในจังหวะเดียวกันและไม่มีใครเหยียบช่องแดง ท่าผ่านทันที แล้วเดินไปเข้าท่าใหม่</aside>
+</section><span class="no">4 / 12</span></div>
+<div class="frame" id="slide-5"><section id="floor" data-transition="fade">
+<p class="eyebrow">4 · พื้น LED แสดงอะไร</p>
+<h2>หนึ่งช่อง หนึ่งสี ความหมายมีเท่านี้</h2>
+<div class="row">
+<div class="col grow" style="gap:16px">
+<div class="legrow"><div class="sw" style="background:#35d0ff"></div><p class="leg"><b>ฟ้า</b> จุดของคนแรกในคู่</p></div>
+<div class="legrow"><div class="sw" style="background:#ffd43b"></div><p class="leg"><b>เหลือง</b> จุดของคนที่สองในคู่</p></div>
+<div class="legrow"><div class="sw" style="background:#ff7ae0"></div><p class="leg"><b>ชมพู</b> จุดของคนที่สาม เมื่อจำนวนคนเป็นเลขคี่</p></div>
+<div class="legrow"><div class="sw" style="background:#ffffff"></div><p class="leg"><b>ขาว</b> จุดที่มีคนเหยียบอยู่</p></div>
+<div class="legrow"><div class="sw" style="background:#ff3b52"></div><p class="leg"><b>แดง</b> ช่องห้ามเหยียบ มีคนเหยียบอยู่ ท่ายังไม่ผ่าน</p></div>
+<div class="legrow"><div class="sw" style="background:#1a2135"></div><p class="leg"><b>ดับ</b> ช่องว่าง ยืนหรือเดินผ่านได้</p></div>
+<div class="legrow"><div class="sw" style="background:#4a1522"></div><p class="leg"><b>แดงเข้มทั้งสนาม</b> เหยียบได้เฉพาะจุดเป้าหมาย</p></div>
+<div class="legrow"><div class="sw" style="background:#3dff9a"></div><p class="leg"><b>เขียวกะพริบ</b> ท่าผ่าน</p></div>
+</div>
+<div class="col" style="width:330px">
+<svg aria-label="ผังพื้น 10 คูณ 17 ช่อง สองคู่ คนละ 3 จุด มีช่องแดงคั่น" width="330" height="561" viewBox="0 0 160 272">
+<defs><pattern id="gfloor" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="14" height="14" rx="2" fill="#1a2135"/></pattern></defs>
+<rect width="160" height="272" rx="4" fill="#05070d"/><rect width="160" height="272" fill="url(#gfloor)"/>
+<rect x="81" y="17" width="14" height="14" rx="2" fill="#35d0ff"/><rect x="97" y="33" width="14" height="14" rx="2" fill="#35d0ff"/><rect x="129" y="65" width="14" height="14" rx="2" fill="#35d0ff"/>
+<rect x="129" y="17" width="14" height="14" rx="2" fill="#ffd43b"/><rect x="81" y="65" width="14" height="14" rx="2" fill="#ffd43b"/><rect x="97" y="49" width="14" height="14" rx="2" fill="#ffd43b"/>
+<rect x="113" y="33" width="14" height="14" rx="2" fill="#ff3b52"/><rect x="113" y="49" width="14" height="14" rx="2" fill="#ff3b52"/><rect x="65" y="33" width="14" height="14" rx="2" fill="#ff3b52"/><rect x="145" y="49" width="14" height="14" rx="2" fill="#ff3b52"/><rect x="113" y="81" width="14" height="14" rx="2" fill="#ff3b52"/>
+<rect x="17" y="161" width="14" height="14" rx="2" fill="#35d0ff"/><rect x="33" y="177" width="14" height="14" rx="2" fill="#35d0ff"/><rect x="65" y="209" width="14" height="14" rx="2" fill="#35d0ff"/>
+<rect x="65" y="161" width="14" height="14" rx="2" fill="#ffd43b"/><rect x="17" y="209" width="14" height="14" rx="2" fill="#ffd43b"/><rect x="33" y="193" width="14" height="14" rx="2" fill="#ffd43b"/>
+<rect x="49" y="193" width="14" height="14" rx="2" fill="#ff3b52"/><rect x="49" y="177" width="14" height="14" rx="2" fill="#ff3b52"/><rect x="1" y="177" width="14" height="14" rx="2" fill="#ff3b52"/><rect x="81" y="193" width="14" height="14" rx="2" fill="#ff3b52"/><rect x="33" y="145" width="14" height="14" rx="2" fill="#ff3b52"/>
+</svg>
+</div>
+</div>
+<aside>พื้นแสดงได้ช่องละหนึ่งสี ไม่มีตัวอักษรหรือรูป ข้อมูลอื่นทั้งหมดอยู่บนจอ Projector ภาพขวาคือผังพื้น 10 คูณ 17 ช่องในเฟส 2</aside>
+</section><span class="no">5 / 12</span></div>
+<div class="frame" id="slide-6"><section id="phases" class="alt" data-transition="fade">
+<p class="eyebrow">4 · ผังพื้น 10 × 17 ช่อง ในแต่ละเฟส</p>
+<h2>จุดมากขึ้น ช่องแดงมากขึ้น</h2>
+<div class="row">
+<div class="col" style="width:368px">
+<svg aria-label="เฟส 1 คนละ 2 จุด" width="250" height="425" viewBox="0 0 160 272">
+<defs><pattern id="gph1" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="14" height="14" rx="2" fill="#1a2135"/></pattern></defs>
+<rect width="160" height="272" rx="4" fill="#05070d"/><rect width="160" height="272" fill="url(#gph1)"/>
+<rect x="17" y="33" width="14" height="14" rx="2" fill="#35d0ff"/><rect x="49" y="65" width="14" height="14" rx="2" fill="#35d0ff"/>
+<rect x="49" y="33" width="14" height="14" rx="2" fill="#ffd43b"/><rect x="17" y="65" width="14" height="14" rx="2" fill="#ffd43b"/>
+<rect x="97" y="177" width="14" height="14" rx="2" fill="#35d0ff"/><rect x="129" y="209" width="14" height="14" rx="2" fill="#35d0ff"/>
+<rect x="129" y="177" width="14" height="14" rx="2" fill="#ffd43b"/><rect x="97" y="209" width="14" height="14" rx="2" fill="#ffd43b"/>
+</svg>
+<h3>เฟส 1</h3>
+<p class="cap">คนละ 2 จุด ใช้สองเท้า<br>ยืนช่องอื่นได้</p>
+</div>
+<div class="col" style="width:368px">
+<svg aria-label="เฟส 2 คนละ 3 จุด มีช่องแดง" width="250" height="425" viewBox="0 0 160 272">
+<defs><pattern id="gph2" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="14" height="14" rx="2" fill="#1a2135"/></pattern></defs>
+<rect width="160" height="272" rx="4" fill="#05070d"/><rect width="160" height="272" fill="url(#gph2)"/>
+<rect x="81" y="17" width="14" height="14" rx="2" fill="#35d0ff"/><rect x="97" y="33" width="14" height="14" rx="2" fill="#35d0ff"/><rect x="129" y="65" width="14" height="14" rx="2" fill="#35d0ff"/>
+<rect x="129" y="17" width="14" height="14" rx="2" fill="#ffd43b"/><rect x="81" y="65" width="14" height="14" rx="2" fill="#ffd43b"/><rect x="97" y="49" width="14" height="14" rx="2" fill="#ffd43b"/>
+<rect x="113" y="33" width="14" height="14" rx="2" fill="#ff3b52"/><rect x="113" y="49" width="14" height="14" rx="2" fill="#ff3b52"/><rect x="65" y="33" width="14" height="14" rx="2" fill="#ff3b52"/><rect x="145" y="49" width="14" height="14" rx="2" fill="#ff3b52"/><rect x="113" y="81" width="14" height="14" rx="2" fill="#ff3b52"/>
+<rect x="17" y="161" width="14" height="14" rx="2" fill="#35d0ff"/><rect x="33" y="177" width="14" height="14" rx="2" fill="#35d0ff"/><rect x="65" y="209" width="14" height="14" rx="2" fill="#35d0ff"/>
+<rect x="65" y="161" width="14" height="14" rx="2" fill="#ffd43b"/><rect x="17" y="209" width="14" height="14" rx="2" fill="#ffd43b"/><rect x="33" y="193" width="14" height="14" rx="2" fill="#ffd43b"/>
+<rect x="49" y="193" width="14" height="14" rx="2" fill="#ff3b52"/><rect x="49" y="177" width="14" height="14" rx="2" fill="#ff3b52"/><rect x="1" y="177" width="14" height="14" rx="2" fill="#ff3b52"/><rect x="81" y="193" width="14" height="14" rx="2" fill="#ff3b52"/><rect x="33" y="145" width="14" height="14" rx="2" fill="#ff3b52"/>
+</svg>
+<h3>เฟส 2</h3>
+<p class="cap">คนละ 3 จุด ต้องใช้มือช่วย<br>มีช่องแดงคั่น</p>
+</div>
+<div class="col" style="width:368px">
+<svg aria-label="เฟส 3 คนละ 4 จุด จุดขาวคือจุดเดิมที่ยังเหยียบอยู่" width="250" height="425" viewBox="0 0 160 272">
+<defs><pattern id="gph3" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="14" height="14" rx="2" fill="#1a2135"/></pattern></defs>
+<rect width="160" height="272" rx="4" fill="#05070d"/><rect width="160" height="272" fill="url(#gph3)"/>
+<rect x="49" y="97" width="14" height="14" rx="2" fill="#ffffff"/><rect x="65" y="113" width="14" height="14" rx="2" fill="#ffffff"/><rect x="97" y="97" width="14" height="14" rx="2" fill="#ffffff"/><rect x="81" y="113" width="14" height="14" rx="2" fill="#ffffff"/>
+<rect x="97" y="145" width="14" height="14" rx="2" fill="#35d0ff"/><rect x="81" y="129" width="14" height="14" rx="2" fill="#35d0ff"/>
+<rect x="49" y="145" width="14" height="14" rx="2" fill="#ffd43b"/><rect x="65" y="129" width="14" height="14" rx="2" fill="#ffd43b"/>
+<rect x="33" y="113" width="14" height="14" rx="2" fill="#ff3b52"/><rect x="113" y="129" width="14" height="14" rx="2" fill="#ff3b52"/><rect x="65" y="161" width="14" height="14" rx="2" fill="#ff3b52"/><rect x="81" y="81" width="14" height="14" rx="2" fill="#ff3b52"/>
+</svg>
+<h3>เฟส 3</h3>
+<p class="cap">คนละ 4 จุด จุดขาวคือจุดเดิม<br>จุดสีคือจุดที่ย้าย</p>
+</div>
+<div class="col" style="width:368px">
+<svg aria-label="เฟสสุดท้าย ทั้งสนามเป็นแดงเข้ม เหยียบได้เฉพาะจุดเป้าหมาย" width="250" height="425" viewBox="0 0 160 272">
+<defs><pattern id="gph4" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="14" height="14" rx="2" fill="#4a1522"/></pattern></defs>
+<rect width="160" height="272" rx="4" fill="#05070d"/><rect width="160" height="272" fill="url(#gph4)"/>
+<rect x="33" y="49" width="14" height="14" rx="2" fill="#35d0ff"/><rect x="49" y="49" width="14" height="14" rx="2" fill="#35d0ff"/><rect x="81" y="97" width="14" height="14" rx="2" fill="#35d0ff"/><rect x="65" y="97" width="14" height="14" rx="2" fill="#35d0ff"/>
+<rect x="81" y="49" width="14" height="14" rx="2" fill="#ffd43b"/><rect x="81" y="65" width="14" height="14" rx="2" fill="#ffd43b"/><rect x="33" y="97" width="14" height="14" rx="2" fill="#ffd43b"/><rect x="33" y="81" width="14" height="14" rx="2" fill="#ffd43b"/>
+</svg>
+<h3>เฟสสุดท้าย</h3>
+<p class="cap">เหยียบได้เฉพาะ<br>จุดเป้าหมาย</p>
+</div>
+</div>
+<aside>ทุกภาพคือพื้นหนึ่งเลนขนาด 10 คูณ 17 ช่อง จุดของคนหนึ่งคนอยู่ในกรอบไม่เกิน 4 คูณ 4 ช่อง เพื่อให้เอื้อมถึงจริง</aside>
+</section><span class="no">6 / 12</span></div>
+<div class="frame" id="slide-7"><section id="projector" data-transition="fade">
+<p class="eyebrow">5 · จอ Projector แสดงอะไร</p>
+<h2>จอบอกสิ่งที่พื้นบอกไม่ได้</h2>
+<div class="row">
+<div class="col grow">
+<ul class="list">
+<li>ผังท่าแบบย่อ มีเส้นโยงจุดของแต่ละคน</li>
+<li>จำนวนจุดที่ยังไม่มีคนเหยียบ</li>
+<li>เวลาของท่านี้ และเวลารวม</li>
+<li>คะแนน จำนวนท่า และคอมโบ</li>
+<li>กติกาของเฟสปัจจุบัน</li>
+<li>ตัวละครบอกใบ้ เมื่อมีกติกาใหม่</li>
+<li>Cross Lane: คะแนนสองทีม</li>
+</ul>
+</div>
+<div class="screen">
+<div class="row-tight">
+<div class="stat"><p class="statnum">2:14</p><p class="statlab">เวลา</p></div>
+<div class="stat"><p class="statnum">480</p><p class="statlab">คะแนน</p></div>
+<div class="stat"><p class="statnum">5</p><p class="statlab">ท่าที่ผ่าน</p></div>
+<div class="stat"><p class="statnum">×2</p><p class="statlab">คอมโบ</p></div>
+</div>
+<div class="row-tight" style="align-items:center">
+<svg aria-label="ผังท่าบนจอ มีเส้นโยงจุดสีฟ้าและสีเหลือง" width="230" height="230" viewBox="0 0 96 96">
+<defs><pattern id="gproj" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="14" height="14" rx="2" fill="#1a2135"/></pattern></defs>
+<rect width="96" height="96" fill="url(#gproj)"/>
+<rect x="17" y="17" width="14" height="14" rx="2" fill="#ffffff"/><rect x="33" y="33" width="14" height="14" rx="2" fill="#35d0ff"/><rect x="65" y="65" width="14" height="14" rx="2" fill="#ffffff"/>
+<rect x="65" y="17" width="14" height="14" rx="2" fill="#ffffff"/><rect x="17" y="65" width="14" height="14" rx="2" fill="#ffd43b"/><rect x="33" y="49" width="14" height="14" rx="2" fill="#ffd43b"/>
+<rect x="49" y="33" width="14" height="14" rx="2" fill="#ff3b52"/><rect x="49" y="49" width="14" height="14" rx="2" fill="#ff3b52"/>
+<line x1="24" y1="24" x2="72" y2="72" stroke="#35d0ff" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 5"/>
+<line x1="72" y1="24" x2="24" y2="72" stroke="#ffd43b" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 5"/>
+</svg>
+<div class="col grow">
+<p class="statnum">เหลือ 3 จุด</p>
+<p class="chip">ห้ามเหยียบช่องแดง</p>
+<p class="statlab">“ไขว้กันเลย! สีฟ้าอยู่มุมทแยง”</p>
+</div>
+</div>
+<div class="bar"><div class="barfill"></div></div>
+<p class="statlab">ท่านี้เหลือ 7 วินาที</p>
+</div>
+</div>
+<aside>ด้านขวาคือภาพจำลองจอระหว่างเล่นในเฟส 2 พื้นแสดงได้แค่สี จอจึงเป็นที่บอกว่าจุดไหนเป็นของใคร เหลือกี่จุด และกติกาของเฟสนี้คืออะไร</aside>
+</section><span class="no">7 / 12</span></div>
+<div class="frame" id="slide-8"><section id="score" class="alt" data-transition="fade">
+<p class="eyebrow">6 · ชนะ แพ้ และคะแนน</p>
+<h2>ผ่านเร็ว ผ่านต่อเนื่อง ได้คะแนนมาก</h2>
+<table class="tbl">
+<tr class="thead"><th style="width:38%;text-align:left">เหตุการณ์</th><th style="text-align:left">คะแนน</th></tr>
+<tr><td>ผ่านท่า</td><td>จุดละ 10 คะแนน</td></tr>
+<tr><td>ผ่านเร็ว</td><td>โบนัสสูงสุด +60 ลดลงตามเวลาที่ใช้ไป</td></tr>
+<tr><td>ผ่านต่อเนื่อง</td><td>ตัวคูณเพิ่ม 0.25 ต่อท่า สูงสุด ×3</td></tr>
+<tr><td>หมดเวลาของท่า</td><td>ไม่ได้คะแนน ตัวคูณกลับเป็น ×1</td></tr>
+<tr><td>เหยียบช่องแดง</td><td>ไม่หักคะแนน แต่ท่าไม่ผ่าน จนกว่าจะออกจากช่องแดง</td></tr>
+<tr><td>Cross Lane ผ่านก่อนอีกทีม</td><td>+20</td></tr>
+</table>
+<p class="small">เกมจบเมื่อครบ 3 นาที ไม่มีการแพ้กลางเกม คะแนนไม่ติดลบ<br>Single Lane เทียบกับสถิติสูงสุดของเลน · Cross Lane คะแนนสูงกว่าชนะ เท่ากันถือว่าเสมอ</p>
+<aside>คะแนนออกแบบให้ให้รางวัลกับการผ่านต่อเนื่อง และไม่ลงโทษหนักเมื่อพลาด เหยียบช่องแดงไม่หักคะแนน แต่เสียเวลา ซึ่งกระทบโบนัสความเร็วเอง</aside>
+</section><span class="no">8 / 12</span></div>
+<div class="frame" id="slide-9"><section id="difficulty" data-transition="fade">
+<p class="eyebrow">7 · ความยาวและความยาก</p>
+<h2>รอบละ 3 นาที เวลาต่อท่าสั้นลงทุกเฟส</h2>
+<table class="tbl">
+<tr class="thead"><th style="width:12%;text-align:left">เฟส</th><th style="width:22%;text-align:left">ท่าที่</th><th style="width:13%;text-align:left">จุดต่อคน</th><th style="width:15%;text-align:left">เวลาต่อท่า</th><th style="text-align:left">สิ่งที่เพิ่ม</th></tr>
+<tr><td>1</td><td>1–3</td><td>2</td><td>15 วินาที</td><td>ท่า X ขนาดเล็ก ยืนช่องอื่นได้</td></tr>
+<tr><td>2</td><td>4–7</td><td>3</td><td>12 วินาที</td><td>ใช้มือแตะหนึ่งจุด มีช่องแดงคั่น</td></tr>
+<tr><td>3</td><td>8–11</td><td>4</td><td>10 วินาที</td><td>จุดห่างขึ้น บางท่าเก็บจุดเดิมไว้ครึ่งหนึ่ง</td></tr>
+<tr><td>4</td><td>12 ขึ้นไป หรือ 40 วินาทีสุดท้าย</td><td>4</td><td>8 วินาที</td><td>เหยียบได้เฉพาะจุดเป้าหมาย</td></tr>
+</table>
+<div class="row">
+<p class="small grow">เฟสเลื่อนตามจำนวนท่าที่ผ่าน ไม่ใช่ตามนาฬิกา<br>กลุ่มที่ยังจับทางไม่ได้ จึงไม่เจอท่ายากก่อนเข้าใจกติกา</p>
+<p class="small grow">ท่าใหม่ขึ้นไกลจากสองท่าล่าสุดเสมอ<br>ผู้เล่นจึงได้ใช้ทั้งสนาม ไม่ยืนอยู่ที่เดิม</p>
+</div>
+<aside>เวลาต่อท่า 15 12 10 และ 8 วินาที เป็นตัวสร้างความกดดัน ท่าที่เก็บจุดเดิมไว้ครึ่งหนึ่งจะไม่เกิดติดกันสองท่า ท่าถัดไปย้ายที่เสมอ</aside>
+</section><span class="no">9 / 12</span></div>
+<div class="frame" id="slide-10"><section id="highlights" class="alt" data-transition="fade">
+<p class="eyebrow">8 · จุดเด่น</p>
+<h2>เกมเดียวที่วัดตำแหน่งของเรา เทียบกับเพื่อน</h2>
+<div class="row">
+<div class="card grow"><h3>ไม่ใช่เกมวิ่งเหยียบเป้า</h3><p class="body">เกมส่วนใหญ่ใน The Grid วัดความเร็วหรือความจำ เกมนี้วัดการจัดตัว และการคุยกันในทีม</p></div>
+<div class="card grow"><h3>ต้องพึ่งกันจริง</h3><p class="body">ขาดใครไปหนึ่งคน ท่าก็ไม่ผ่าน คนที่เข้าท่าเสร็จแล้ว ต้องช่วยบอกทางเพื่อน</p></div>
+</div>
+<div class="row">
+<div class="card grow"><h3>เข้าใจได้ในสามประโยค</h3><p class="body">เหยียบจุดสีของตัวเอง ครบทุกจุดพร้อมกันคือผ่าน ห้ามเหยียบช่องแดง</p></div>
+<div class="card grow"><h3>เล่นได้ทุกวัย ดูก็สนุก</h3><p class="body">ไม่ต้องวิ่งเร็ว และท่าที่พันกัน เป็นจังหวะที่คนอยากถ่ายรูป</p></div>
+</div>
+<aside>จุดต่างจากเกมที่มีอยู่: Lava Escape ให้ยืนในโซน Shape Tracer ให้วาดรูป Mirror Dance ให้เหยียบตาม แต่ไม่มีเกมไหนที่ตำแหน่งของผู้เล่นต้องสัมพันธ์กับเพื่อนร่วมทีม</aside>
+</section><span class="no">10 / 12</span></div>
+<div class="frame" id="slide-11"><section id="constraints" data-transition="fade">
+<p class="eyebrow">ออกแบบตามข้อจำกัดของพื้นจริง</p>
+<h2>ทุกกติกาตรวจได้ด้วยพื้นที่รู้แค่ว่า ช่องไหนถูกเหยียบ</h2>
+<table class="tbl">
+<tr class="thead"><th style="width:36%;text-align:left">ข้อจำกัดของ The Grid</th><th style="text-align:left">สิ่งที่เกมนี้ทำ</th></tr>
+<tr><td>ไม่รองรับการเหยียบค้าง</td><td>ไม่จับเวลาค้าง ท่าผ่านทันทีที่ทุกจุดถูกเหยียบในขณะเดียวกัน สัญญาณหลุดก็ย่ำซ้ำได้</td></tr>
+<tr><td>ไม่ควรบังคับพร้อมกันแบบเป๊ะ</td><td>ใครถึงก่อนยืนรอได้ ท่าผ่านเมื่อคนสุดท้ายเหยียบจุดของตัวเอง</td></tr>
+<tr><td>ไม่รู้ว่าใครเหยียบ</td><td>ใช้คะแนนรวมของทีม สีเป็นตัวช่วยแบ่งหน้าที่ เพื่อนเหยียบแทนได้</td></tr>
+<tr><td>หนึ่งช่องแสดงได้สีเดียว</td><td>พื้นใช้สีล้วน ผังและเส้นโยงอยู่บนจอ Projector</td></tr>
+<tr><td>ไม่ควรกระทืบรัว</td><td>ทุกจุดเหยียบครั้งเดียวแล้วอยู่นิ่ง ไม่มีท่ากระโดด</td></tr>
+</table>
+<p class="small">ถ้าพื้นรับแรงกดจากมือได้ไม่ดี ปรับเป็นคนละ 2 จุดตลอดเกม แล้วเพิ่มความยากด้วยระยะของจุด ช่องแดง และเวลาที่สั้นลงแทน</p>
+<aside>การตรวจว่าทุกจุดถูกเหยียบในขณะเดียวกัน เป็นแบบเดียวกับที่ Lava Escape ตรวจช่องที่ผู้เล่นยืนอยู่ตอนลาวาขึ้น จึงไม่ต้องใช้ความสามารถใหม่ของพื้น</aside>
+</section><span class="no">11 / 12</span></div>
+<div class="frame" id="slide-12"><section id="try" class="accent">
+<p class="eyebrow-dark">ลองเล่นและอ่านฉบับเต็ม</p>
+<h2>TANGLE UP<br>เหยียบให้ครบ ไขว้ให้ถึง</h2>
+<div class="row" style="margin-top:24px">
+<div class="card-dark grow">
+<h3>โปรโตไทป์บนเว็บ</h3>
+<p class="body">จำลองพื้น 10 × 17 ช่อง<br>แตะช่องเพื่อวางเท้าหรือมือ</p>
+<p class="link"><a href="https://basakeee.github.io/tangle-up-prototype/">basakeee.github.io/tangle-up-prototype</a></p>
+</div>
+<div class="card-dark grow">
+<h3>เอกสารออกแบบเกมฉบับเต็ม</h3>
+<p class="body">ตอบครบ 8 เรื่อง<br>พร้อมผังพื้นทุกเฟส</p>
+<p class="link"><a href="https://basakeee.github.io/tangle-up-prototype/gdd/">basakeee.github.io/tangle-up-prototype/gdd</a></p>
+</div>
+</div>
+<aside>โปรโตไทป์ใช้กติกาเดียวกับเอกสาร ในโหมดแตะ หนึ่งคนวางได้ 4 จุด แทนสองมือสองเท้า</aside>
+</section><span class="no">12 / 12</span></div>
+</main>
+<script>
+(function(){
+  var frames=[].slice.call(document.querySelectorAll('.frame'));
+  function fit(){frames.forEach(function(f){f.style.setProperty('--s',f.clientWidth/1920)})}
+  window.addEventListener('resize',fit);fit();
+  document.addEventListener('keydown',function(e){
+    var d=(e.key==='ArrowRight'||e.key==='PageDown')?1:((e.key==='ArrowLeft'||e.key==='PageUp')?-1:0);if(!d)return;
+    var mid=window.scrollY+window.innerHeight/2,cur=0;
+    frames.forEach(function(f,i){if(f.offsetTop<=mid)cur=i});
+    var n=Math.max(0,Math.min(frames.length-1,cur+d));e.preventDefault();
+    frames[n].scrollIntoView({behavior:'smooth',block:'center'});
+  });
+})();
+</script>
+</body>
+</html>
