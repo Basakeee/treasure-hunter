@@ -134,7 +134,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
 <div class="wrap">
   <header class="head">
     <h1>Tangle Up</h1>
-    <p>โปรโตไทป์เกม Casual Lane · พื้น LED 10 × 17 ช่อง · พื้นรู้แค่ "กด / ไม่กด" · v4</p>
+    <p>โปรโตไทป์เกม Casual Lane · พื้น LED 10 × 17 ช่อง · พื้นรู้แค่ "กด / ไม่กด" · v5</p>
   </header>
 
   <main class="stage">
@@ -154,35 +154,6 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
             <button type="button" id="pl2" data-v="2">2 คน</button>
             <button type="button" id="pl3" data-v="3">3 คน</button>
             <button type="button" id="pl4" data-v="4">4 คน</button>
-          </div>
-        </div>
-        <div class="field">
-          <span class="lab">แตะช่องแดงตอนกำลังค้างท่า</span>
-          <div class="seg" data-k="redRule">
-            <button type="button" id="rrReset" data-v="reset">เริ่มค้างใหม่</button>
-            <button type="button" id="rrPen" data-v="penalty">หัก 20 คะแนน ค้างต่อได้</button>
-          </div>
-        </div>
-        <div class="field">
-          <span class="lab">วิธีกดในโปรโตไทป์</span>
-          <div class="seg" data-k="input">
-            <button type="button" id="inTap" data-v="tap">แตะเพื่อวาง / แตะอีกทีเพื่อยก</button>
-            <button type="button" id="inHold" data-v="hold">กดค้างจริง (จอสัมผัสหลายนิ้ว)</button>
-          </div>
-        </div>
-        <div class="field">
-          <span class="lab">ระยะเอื้อมสูงสุดของหนึ่งคน (ช่อง)</span>
-          <div class="seg" data-k="reach">
-            <button type="button" id="rc3" data-v="3">3 × 3</button>
-            <button type="button" id="rc4" data-v="4">4 × 4</button>
-            <button type="button" id="rc5" data-v="5">5 × 5</button>
-          </div>
-        </div>
-        <div class="field">
-          <span class="lab">ท่าไขว้กัน (เล่น 2 คนขึ้นไป)</span>
-          <div class="seg" data-k="cross">
-            <button type="button" id="crSome" data-v="some">ครึ่งหนึ่งของท่า</button>
-            <button type="button" id="crAll" data-v="all">ทุกท่า</button>
           </div>
         </div>
         <button type="button" class="cta" id="btnStart">เริ่มเล่น</button>
@@ -252,7 +223,8 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
     floor.appendChild(b); tiles.push(b);
   }
 
-  var S={phase:'setup',players:1,redRule:'reset',input:'tap',reach:4,cross:'all',
+  /* fixed rules: red tile resets the hold, tap to place / lift, reach 4x4, every pose crossed */
+  var S={phase:'setup',players:2,redRule:'reset',input:'tap',reach:4,cross:'all',
          pressed:new Set(),pose:null,timeLeft:GAME_T,score:0,cleared:0,combo:0,best:0,
          redTouches:0,timeouts:0,count:0,seen:{},msgT:0};
 
