@@ -188,8 +188,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
           <b id="placeTitle"></b>
           <span id="placeText"></span>
           <div class="btnrow">
-            <button type="button" class="btn main" id="btnConfirm">ซ่อนเสร็จแล้ว</button>
-            <button type="button" class="btn" id="btnRandom">สุ่มให้</button>
+            <button type="button" class="btn main" id="btnSkip">เริ่มรอบเลย (สุ่มชิ้นที่เหลือ)</button>
           </div>
         </div>
         <div class="sig" id="sig">
@@ -216,7 +215,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
 
 <script>
 (function(){
-  var COLS=10, ROWS=17, N=COLS*ROWS, GAME_T=180, MAX_AREA=12, HIDE_START=3, HIDE_MAX=6;
+  var COLS=10, ROWS=17, N=COLS*ROWS, GAME_T=180, MAX_AREA=12, HIDE_START=3, HIDE_MAX=6, HIDE_T=10;
   /* chest types. move = tiles per move, every = team steps between moves, flee = runs from the last step, life = seconds a ping stays lit */
   var TYPES=[
     {name:'หีบหลับ',desc:'ไม่ขยับ',move:0,every:0,flee:false,life:10},
@@ -245,7 +244,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
     return L;
   }
   var S={mode:'single',phase:'setup',players:2,reveal:'off',lanes:[makeLane(0),makeLane(1)],timeLeft:GAME_T,score:0,
-         scares:0,best:0,album:{},seen:{},msgT:0,round:1,hide:[HIDE_START,HIDE_START],wins:[0,0],placing:0,marks:new Set(),gen:0};
+         scares:0,best:0,album:{},seen:{},msgT:0,round:1,hide:[HIDE_START,HIDE_START],wins:[0,0],marks:[new Set(),new Set()],placeT:0,gen:0};
 
   function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
   function col(i){return i%COLS} function row(i){return Math.floor(i/COLS)}
@@ -326,10 +325,10 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
 
   function step(L,i){
     if(S.phase==='place'){
-      if(L.idx!==S.placing) return;
-      if(S.marks.has(i)) S.marks.delete(i);
-      else if(S.marks.size<S.hide[S.placing]) S.marks.add(i);
-      beep(520); placeUi(); return;
+      var mk=S.marks[L.idx];
+      if(mk.has(i)) mk.delete(i);
+      else if(mk.size<S.hide[L.idx]) mk.add(i);
+      beep(520); return;
     }
     if(S.phase!=='play') return;
     if(S.mode==='single'&&L.idx!==0) return;
@@ -377,32 +376,21 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
   }
 
   /* ---- Dual Lane: rounds. Each team hides chests for the other team, first team to dig up all of theirs wins the round, the loser hides one more next round. ---- */
-  function startPlacement(team){
-    S.phase='place'; S.placing=team; S.marks=new Set();
-    S.lanes.forEach(function(L){L.lit.clear(); L.flash.clear(); L.sig='';});
-    placeUi();
+  function startPlacement(){
+    S.phase='place'; S.marks=[new Set(),new Set()]; S.placeT=HIDE_T;
+    S.lanes.forEach(function(L){L.lit.clear(); L.flash.clear(); L.sig=''; L.tr=[];});
   }
-  function placeUi(){
-    var n=S.hide[S.placing];
-    $('placeTitle').textContent='รอบ '+S.round+' · '+TEAM[S.placing]+' ซ่อนสมบัติ '+S.marks.size+' / '+n;
-    $('placeText').textContent='แตะ '+n+' ช่องบนสนามของ'+TEAM[S.placing]+' สมบัติจะไปซ่อนที่ตำแหน่งเดียวกันในสนามของ'+TEAM[1-S.placing]+' (ให้อีกทีมหันหน้าหนีก่อน)';
-    $('btnConfirm').disabled=S.marks.size!==n;
-  }
-  function confirmPlace(){
-    var team=S.placing, n=S.hide[team];
-    if(S.marks.size!==n) return;
-    var p=typeNow(), other=S.lanes[1-team];
-    other.tr=[]; S.marks.forEach(function(i){ other.tr.push({i:i,type:p,count:0}); });
-    if(team===0) startPlacement(1); else startRound();
-  }
-  function randomPlace(){
-    var n=S.hide[S.placing]; S.marks=new Set();
-    while(S.marks.size<n) S.marks.add(ri(0,N-1));
-    placeUi();
-  }
-  function startRound(){
-    S.phase='play'; S.marks=new Set();
+  /* hiding ends after 10 s, or as soon as both teams have placed everything; missing chests are placed at random */
+  function finishPlacement(){
     var p=typeNow();
+    [0,1].forEach(function(team){
+      var mk=S.marks[team], n=S.hide[team];
+      while(mk.size<n) mk.add(ri(0,N-1));
+      var other=S.lanes[1-team]; other.tr=[];
+      mk.forEach(function(i){ other.tr.push({i:i,type:p,count:0}); });
+    });
+    S.marks=[new Set(),new Set()];
+    S.phase='play';
     say('รอบ '+S.round+' เริ่ม! '+TYPES[p].name+' ('+TYPES[p].desc+') ทีม A หา '+S.lanes[0].tr.length+' ชิ้น ทีม B หา '+S.lanes[1].tr.length+' ชิ้น','warn',5);
   }
   function roundEnd(w){
@@ -412,16 +400,16 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
     say(TEAM[w]+' หาครบก่อน ชนะรอบ '+S.round+'! รอบหน้า'+TEAM[loser]+'ได้ซ่อน '+S.hide[loser]+' ชิ้น','good',4);
     S.round++;
     var g=S.gen;
-    setTimeout(function(){ if(g!==S.gen||S.phase!=='pause') return; S.lanes.forEach(function(L){L.tr=[];}); startPlacement(0); },1600);
+    setTimeout(function(){ if(g!==S.gen||S.phase!=='pause') return; startPlacement(); },1600);
   }
 
   function paint(now){
     S.lanes.forEach(function(L){
-      var placing=S.phase==='place'&&L.idx===S.placing;
+      var placing=S.phase==='place';
       for(var i=0;i<N;i++){
         var c='tile', op='';
         var fl=L.flash.get(i);
-        if(placing&&S.marks.has(i)) c+=' mark';
+        if(placing&&S.marks[L.idx].has(i)) c+=' mark';
         else if(fl&&fl.until>now){ c+=fl.found?' found':' ok'; }
         else{
           var t=L.lit.get(i);
@@ -432,14 +420,14 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
         if(el.className!==c) el.className=c;
         if(el.style.opacity!==op) el.style.opacity=op;
       }
-      var off=(S.mode==='single'&&L.idx===1)||(S.phase==='place'&&!placing);
+      var off=S.mode==='single'&&L.idx===1;
       L.box.hidden=S.mode==='single'&&L.idx===1;
       L.box.className='lanebox'+(off?' off':'');
       var cap, foot='พื้น 10 × 17';
       if(S.mode==='dual'){
         cap='<b>'+TEAM[L.idx]+'</b>';
         if(S.phase==='play'||S.phase==='pause') foot='ขุดเจอ '+L.found+' · เหลือ '+L.tr.length+(L.sig?' · '+SIGWORD[L.sig]:'');
-        else if(placing) foot='แตะเพื่อซ่อนสมบัติ';
+        else if(placing) foot='ซ่อนแล้ว '+S.marks[L.idx].size+' / '+S.hide[L.idx];
       }else cap='▲ ฝั่งจอ';
       if(L.cap.innerHTML!==cap) L.cap.innerHTML=cap;
       if(L.foot.textContent!==foot) L.foot.textContent=foot;
@@ -460,6 +448,10 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
       $('sl4').textContent='รอบที่'; $('st4').textContent=S.round;
     }
     $('place').hidden=S.phase!=='place';
+    if(S.phase==='place'){
+      $('placeTitle').textContent='รอบ '+S.round+' · ซ่อนสมบัติ เหลือ '+Math.max(0,Math.ceil(S.placeT))+' วินาที';
+      $('placeText').textContent='ทีม A ซ่อน '+S.hide[0]+' ชิ้น ทีม B ซ่อน '+S.hide[1]+' ชิ้น แตะบนสนามของตัวเอง สมบัติจะไปอยู่ตำแหน่งเดียวกันในสนามของอีกทีม ชิ้นที่ซ่อนไม่ทัน ระบบสุ่มวางให้ นาฬิกาเกมเดินต่อระหว่างซ่อน';
+    }
     $('sig').hidden=S.mode==='dual';
     $('album').hidden=S.mode==='dual';
     $('chipType').textContent=(S.mode==='dual'?'รอบ '+S.round:'เฟส '+(p+1))+' · '+TYPES[p].name+' ('+TYPES[p].desc+')';
@@ -490,7 +482,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
   function setupNote(){
     $('fPlayers').hidden=S.mode==='dual';
     $('setupNote').textContent=S.mode==='dual'
-      ?'Dual Lane: ก่อนแต่ละรอบ ทั้งสองทีมซ่อนสมบัติให้อีกทีมหา เริ่มที่ทีมละ 3 ชิ้น ทีมที่หาครบก่อนชนะรอบ ทีมที่แพ้ได้ซ่อนเพิ่ม 1 ชิ้นในรอบถัดไป ครบ 3 นาที ทีมที่ขุดเจอรวมมากกว่าชนะ นาฬิกาหยุดระหว่างซ่อน'
+      ?'Dual Lane: ก่อนแต่ละรอบ ทั้งสองทีมซ่อนสมบัติให้อีกทีมหา เริ่มที่ทีมละ 3 ชิ้น ทีมที่หาครบก่อนชนะรอบ ทีมที่แพ้ได้ซ่อนเพิ่ม 1 ชิ้นในรอบถัดไป ครบ 3 นาที ทีมที่ขุดเจอรวมมากกว่าชนะ มีเวลาซ่อนรอบละ 10 วินาที นาฬิกาเกมเดินต่อระหว่างซ่อน ซ่อนไม่ทันระบบสุ่มวางให้'
       :'Single Lane: ขอบสนามนับเป็นกำแพง ต้อนเข้ามุมแล้วปิดแค่ด้านที่เหลือได้ เหยียบโดนหีบตรง ๆ มันจะตกใจกระโดดหนี เล่น 1–2 คนมีสมบัติ 1 ชิ้น 3–4 คนมี 2 ชิ้น 5–6 คนมี 3 ชิ้น';
   }
   function toSetup(){ S.gen++; S.phase='setup'; demo(); show('setup'); setupNote(); }
@@ -499,7 +491,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
     S.timeLeft=GAME_T; S.score=0; S.scares=0; S.best=0; S.album={}; S.seen={}; S.round=1; S.hide=[HIDE_START,HIDE_START]; S.wins=[0,0];
     show('hud');
     $('sig').className='sig'; $('sigMain').textContent='ยังไม่มีสัญญาณ'; $('sigSub').textContent='เหยียบช่องไหนก็ได้เพื่อเริ่มหา'; $('msg').textContent='';
-    if(S.mode==='dual') startPlacement(0);
+    if(S.mode==='dual') startPlacement();
     else{ S.phase='play'; for(var k=0;k<target();k++) spawn(S.lanes[0]); }
   }
   function endGame(){
@@ -519,7 +511,15 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
   var last=performance.now();
   function tick(now){
     var dt=Math.min(0.1,(now-last)/1000); last=now;
-    if(S.phase==='play'){ S.timeLeft-=dt; if(S.timeLeft<=0) endGame(); }   /* the clock stops while teams hide chests */
+    var running=S.phase==='play'||(S.mode==='dual'&&(S.phase==='place'||S.phase==='pause'));
+    if(running){
+      S.timeLeft-=dt;
+      if(S.timeLeft<=0) endGame();
+      else if(S.phase==='place'){
+        S.placeT-=dt;
+        if(S.placeT<=0||(S.marks[0].size===S.hide[0]&&S.marks[1].size===S.hide[1])) finishPlacement();
+      }
+    }
     paint(now); hud(dt);
     requestAnimationFrame(tick);
   }
@@ -541,8 +541,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
   $('btnAgain').addEventListener('click',begin);
   $('btnBack').addEventListener('click',toSetup);
   $('btnQuit').addEventListener('click',toSetup);
-  $('btnConfirm').addEventListener('click',confirmPlace);
-  $('btnRandom').addEventListener('click',randomPlace);
+  $('btnSkip').addEventListener('click',function(){ if(S.phase==='place') finishPlacement(); });
 
   syncSeg(); toSetup();
   requestAnimationFrame(tick);
