@@ -133,7 +133,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
 <div class="wrap">
   <header class="head">
     <h1>Tangle Up</h1>
-    <p>โปรโตไทป์เกม Casual Lane · พื้น LED 10 × 17 ช่อง · พื้นรู้แค่ "กด / ไม่กด"</p>
+    <p>โปรโตไทป์เกม Casual Lane · พื้น LED 10 × 17 ช่อง · พื้นรู้แค่ "กด / ไม่กด" · v3</p>
   </header>
 
   <main class="stage">
@@ -178,9 +178,9 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
           </div>
         </div>
         <div class="field">
-          <span class="lab">ท่าไขว้กัน (เล่น 2 คนขึ้นไป เริ่มตั้งแต่ท่าที่ 4)</span>
+          <span class="lab">ท่าไขว้กัน (เล่น 2 คนขึ้นไป)</span>
           <div class="seg" data-k="cross">
-            <button type="button" id="crSome" data-v="some">บางท่า</button>
+            <button type="button" id="crSome" data-v="some">ครึ่งหนึ่งของท่า</button>
             <button type="button" id="crAll" data-v="all">ทุกท่า</button>
           </div>
         </div>
@@ -251,7 +251,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
     floor.appendChild(b); tiles.push(b);
   }
 
-  var S={phase:'setup',players:1,redRule:'reset',input:'tap',reach:4,cross:'some',
+  var S={phase:'setup',players:1,redRule:'reset',input:'tap',reach:4,cross:'all',
          pressed:new Set(),pose:null,timeLeft:GAME_T,score:0,cleared:0,combo:0,best:0,
          redTouches:0,timeouts:0,count:0,seen:{},msgT:0};
 
@@ -289,57 +289,65 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
     var P=S.players, n=lvl+1;
     var size=lvl===1?2:(lvl===2?3:S.reach), minD=lvl===3?2:1;
     var targets=new Map(), anchors=[];
-    var chain=!!(lvl===3&&prev&&prev.lvl===3);
-    var pc=S.cross==='all'?1:(lvl===2?0.45:0.75);
-    var cross=P>=2&&lvl>=2&&Math.random()<pc;
-    if(chain&&cross&&!prev.cross) chain=false;   /* boxes are far apart: start a fresh crossed pose instead */
+    var cross=P>=2&&S.phase!=='tutorial'&&Math.random()<(S.cross==='all'?1:0.5);
+    /* a chained pose (keep half, move half) only follows a pose of the same kind */
+    var chain=!!(lvl===3&&prev&&prev.lvl===3&&cross===!!prev.cross);
     function commit(p,a,pts){ anchors[p]=a; pts.forEach(function(q){targets.set(q.i,{p:p,keep:q.keep})}); }
-    function kept(p,box){
+    function kept(p,ok){
       var old=[];
-      prev.targets.forEach(function(t,i){
-        if(t.p!==p||targets.has(i)) return;
-        if(box&&!(col(i)>=box.c&&col(i)<box.c+size&&row(i)>=box.r&&row(i)<box.r+size)) return;
-        old.push(i);
-      });
+      prev.targets.forEach(function(t,i){ if(t.p===p&&!targets.has(i)&&ok(i)) old.push(i); });
       old.sort(function(){return Math.random()-.5});
       return old.slice(0,Math.floor(n/2)).map(function(i){return {i:i,keep:true}});
     }
-    var p,a,pts;
-    if(chain){
-      /* crossed chain: each player keeps half their points, and the new ones appear in the partner's box */
-      for(p=0;p<P;p++){
-        var mate=cross?(p%2===0?p+1:p-1):p; if(mate>=P) mate=p;
-        var src=prev.anchors[mate];
-        a={c:clamp(src.c+ri(-1,1),0,COLS-size),r:clamp(src.r+ri(-1,1),0,ROWS-size)};
-        pts=kept(p,mate===p?a:null);
-        pick(targets,pts,a.c,a.r,size,n,minD); commit(p,a,pts);
-      }
-    }else if(cross){
+    function plain(p,lo,hi){
+      var a;
+      if(chain) a={c:clamp(prev.anchors[p].c+ri(-1,1),0,COLS-size),r:clamp(prev.anchors[p].r+ri(-1,1),0,ROWS-size)};
+      else a={c:ri(0,COLS-size),r:clamp(ri(lo,Math.max(lo,hi)),0,ROWS-size)};
+      var pts=chain?kept(p,function(i){return col(i)>=a.c&&col(i)<a.c+size&&row(i)>=a.r&&row(i)<a.r+size}):[];
+      commit(p,a,pick(targets,pts,a.c,a.r,size,n,minD));
+    }
+    if(cross){
+      /* X pose: one player owns the top-left and bottom-right corners of a shared box,
+         the partner owns top-right and bottom-left, so their bodies have to cross in the middle */
+      var s=lvl===1?3:Math.max(4,size), h=Math.floor(s/2);
       var G=Math.ceil(P/2), gband=ROWS/G;
       for(var g=0;g<G;g++){
-        var pa=g*2, pb=pa+1, glo=Math.floor(g*gband), ghi=Math.max(glo,Math.floor((g+1)*gband)-size);
-        if(pb>=P){ a={c:ri(0,COLS-size),r:clamp(ri(glo,ghi),0,ROWS-size)}; commit(pa,a,pick(targets,[],a.c,a.r,size,n,minD)); continue; }
-        var best=null;
-        for(var t=0;t<60;t++){
-          var off=ri(1,2), c0=ri(0,COLS-size-off), r0=clamp(ri(glo,ghi),0,ROWS-size);
-          var A={c:c0,r:r0}, B={c:c0+off,r:clamp(r0+ri(-1,1),0,ROWS-size)};
-          var tk=new Set(targets.keys());
-          var qa=pick(tk,[],A.c,A.r,size,n,minD); qa.forEach(function(q){tk.add(q.i)});
-          var qb=pick(tk,[],B.c,B.r,size,n,minD);
-          best={A:A,B:B,qa:qa,qb:qb};
-          if(crossing(span(qa),span(qb))) break;
-        }
-        commit(pa,best.A,best.qa); commit(pb,best.B,best.qb);
+        var pa=g*2, pb=pa+1, glo=Math.floor(g*gband), ghi=Math.max(glo,Math.floor((g+1)*gband)-s);
+        if(pb>=P){ plain(pa,glo,ghi-(size-s)); continue; }
+        var A;
+        if(chain) A={c:clamp(prev.anchors[pa].c+ri(-1,1),0,COLS-s),r:clamp(prev.anchors[pa].r+ri(-1,1),0,ROWS-s)};
+        else A={c:ri(0,COLS-s),r:clamp(ri(glo,ghi),0,ROWS-s)};
+        var quad=function(right,bottom){
+          var out=[], c0=right?A.c+s-h:A.c, r0=bottom?A.r+s-h:A.r;
+          for(var r=r0;r<r0+h;r++) for(var c=c0;c<c0+h;c++) out.push(r*COLS+c);
+          return out;
+        };
+        var box=[]; for(var br=A.r;br<A.r+s;br++) for(var bc=A.c;bc<A.c+s;bc++) box.push(br*COLS+bc);
+        var flip=Math.random()<.5;
+        var own=[[quad(false,false),quad(true,true)],[quad(true,false),quad(false,true)]];
+        if(flip) own.reverse();
+        [pa,pb].forEach(function(p,k){
+          var qs=own[k];
+          var pts=chain?kept(p,function(i){return qs[0].indexOf(i)>=0||qs[1].indexOf(i)>=0}):[];
+          var guard=0;
+          var free=function(list){return list.filter(function(i){return !targets.has(i)&&!pts.some(function(q){return q.i===i})})};
+          while(pts.length<n&&guard++<200){
+            var cnt=[0,0];
+            pts.forEach(function(q){ if(qs[0].indexOf(q.i)>=0) cnt[0]++; else if(qs[1].indexOf(q.i)>=0) cnt[1]++; });
+            var w=cnt[0]<cnt[1]?0:(cnt[1]<cnt[0]?1:ri(0,1));
+            var f=free(qs[w]); if(!f.length) f=free(qs[1-w]); if(!f.length) f=free(box); if(!f.length) break;
+            pts.push({i:f[ri(0,f.length-1)],keep:false});
+          }
+          commit(p,A,pts);
+        });
       }
     }else{
-      for(p=0;p<P;p++){
+      for(var p=0;p<P;p++){
         var band=ROWS/P, over=(lvl===3&&P>1)?2:0;
-        var lo=Math.floor(p*band)-over, hi=Math.floor((p+1)*band)-size+over;
-        a={c:ri(0,COLS-size),r:clamp(ri(lo,Math.max(lo,hi)),0,ROWS-size)};
-        commit(p,a,pick(targets,[],a.c,a.r,size,n,minD));
+        plain(p,Math.floor(p*band)-over,Math.floor((p+1)*band)-size+over);
       }
     }
-    var crossOut=cross||(chain&&!!prev.cross);
+    var crossOut=cross;
     var reds=new Set();
     if(lvl>=2&&!strict){
       var prob=lvl===2?0.3:0.45;
@@ -455,7 +463,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
     S.pose=makePose(lvl,strict,prev);
     var tip='';
     if(strict&&!S.seen.strict){S.seen.strict=1; tip='แตะได้เฉพาะจุดเป้าหมาย ช่องอื่นห้ามทั้งหมด!';}
-    else if(S.pose.cross&&!S.seen.cross){S.seen.cross=1; tip='ท่าไขว้! กดสีของตัวเอง เอื้อมข้ามตัวเพื่อน';}
+    else if(S.pose.cross&&!S.seen.cross){S.seen.cross=1; tip='ท่าไขว้! สีของเราอยู่สองมุมทแยง เอื้อมข้ามตัวเพื่อน';}
     else if(lvl===3&&prev&&prev.lvl===3&&!S.seen.chain){S.seen.chain=1; tip='อย่าปล่อยจุดขาว! ย้ายเฉพาะจุดสีใหม่';}
     else if(lvl===3&&!S.seen.l3){S.seen.l3=1; tip='จุดห่างขึ้น ใช้สองมือสองเท้า';}
     else if(lvl===2&&!S.seen.l2){S.seen.l2=1; tip='เท้าไม่พอ ใช้มือช่วย! และห้ามแตะช่องแดง';}
