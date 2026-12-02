@@ -177,8 +177,15 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
             <button type="button" id="rc5" data-v="5">5 × 5</button>
           </div>
         </div>
+        <div class="field">
+          <span class="lab">ท่าไขว้กัน (เล่น 2 คนขึ้นไป เริ่มตั้งแต่ท่าที่ 4)</span>
+          <div class="seg" data-k="cross">
+            <button type="button" id="crSome" data-v="some">บางท่า</button>
+            <button type="button" id="crAll" data-v="all">ทุกท่า</button>
+          </div>
+        </div>
         <button type="button" class="cta" id="btnStart">เริ่มเล่น</button>
-        <p class="note">ในโหมดแตะ หนึ่งคนวางได้ 4 จุด แทนสองมือสองเท้า ต้องยกออกก่อนถึงจะย้ายได้ พื้นด้านข้างเป็นท่าตัวอย่าง</p>
+        <p class="note">ในโหมดแตะ หนึ่งคนวางได้ 4 จุด แทนสองมือสองเท้า ต้องยกออกก่อนถึงจะย้ายได้ เล่นหลายคนให้แต่ละคนกดสีของตัวเอง พื้นด้านข้างเป็นท่าตัวอย่าง</p>
       </div>
 
       <div id="vHud" hidden style="display:contents">
@@ -244,7 +251,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
     floor.appendChild(b); tiles.push(b);
   }
 
-  var S={phase:'setup',players:1,redRule:'reset',input:'tap',reach:4,
+  var S={phase:'setup',players:1,redRule:'reset',input:'tap',reach:4,cross:'some',
          pressed:new Set(),pose:null,timeLeft:GAME_T,score:0,cleared:0,combo:0,best:0,
          redTouches:0,timeouts:0,count:0,seen:{},msgT:0};
 
@@ -255,44 +262,84 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
 
   function levelFor(n){return n<3?1:(n<7?2:3)}
 
+  function pick(taken,pts,ac,ar,size,n,minD){
+    var tries=0;
+    while(pts.length<n&&tries<500){
+      tries++;
+      var i2=(ar+ri(0,size-1))*COLS+(ac+ri(0,size-1));
+      if(taken.has(i2)) continue;
+      var d=tries<250?minD:1, clash=false;
+      for(var k=0;k<pts.length;k++){ if(pts[k].i===i2||cheb(pts[k].i,i2)<d){clash=true;break;} }
+      if(clash) continue;
+      pts.push({i:i2,keep:false});
+    }
+    return pts;
+  }
+  function span(pts){
+    var b={c0:99,c1:-1,r0:99,r1:-1};
+    pts.forEach(function(q){b.c0=Math.min(b.c0,col(q.i));b.c1=Math.max(b.c1,col(q.i));b.r0=Math.min(b.r0,row(q.i));b.r1=Math.max(b.r1,row(q.i));});
+    return b;
+  }
+  /* two players' points count as crossing when their bounding boxes overlap by 2+ tiles on both axes */
+  function crossing(a,b){
+    return Math.min(a.c1,b.c1)-Math.max(a.c0,b.c0)+1>=2 && Math.min(a.r1,b.r1)-Math.max(a.r0,b.r0)+1>=2;
+  }
+
   function makePose(lvl,strict,prev){
     var P=S.players, n=lvl+1;
-    var size=lvl===1?2:(lvl===2?3:S.reach);
+    var size=lvl===1?2:(lvl===2?3:S.reach), minD=lvl===3?2:1;
     var targets=new Map(), anchors=[];
-    var chain=lvl===3&&prev&&prev.lvl===3;
-    for(var p=0;p<P;p++){
-      var ac,ar;
-      if(chain){
-        ac=clamp(prev.anchors[p].c+ri(-1,1),0,COLS-size);
-        ar=clamp(prev.anchors[p].r+ri(-1,1),0,ROWS-size);
-      }else{
+    var chain=!!(lvl===3&&prev&&prev.lvl===3);
+    var pc=S.cross==='all'?1:(lvl===2?0.45:0.75);
+    var cross=P>=2&&lvl>=2&&Math.random()<pc;
+    if(chain&&cross&&!prev.cross) chain=false;   /* boxes are far apart: start a fresh crossed pose instead */
+    function commit(p,a,pts){ anchors[p]=a; pts.forEach(function(q){targets.set(q.i,{p:p,keep:q.keep})}); }
+    function kept(p,box){
+      var old=[];
+      prev.targets.forEach(function(t,i){
+        if(t.p!==p||targets.has(i)) return;
+        if(box&&!(col(i)>=box.c&&col(i)<box.c+size&&row(i)>=box.r&&row(i)<box.r+size)) return;
+        old.push(i);
+      });
+      old.sort(function(){return Math.random()-.5});
+      return old.slice(0,Math.floor(n/2)).map(function(i){return {i:i,keep:true}});
+    }
+    var p,a,pts;
+    if(chain){
+      /* crossed chain: each player keeps half their points, and the new ones appear in the partner's box */
+      for(p=0;p<P;p++){
+        var mate=cross?(p%2===0?p+1:p-1):p; if(mate>=P) mate=p;
+        var src=prev.anchors[mate];
+        a={c:clamp(src.c+ri(-1,1),0,COLS-size),r:clamp(src.r+ri(-1,1),0,ROWS-size)};
+        pts=kept(p,mate===p?a:null);
+        pick(targets,pts,a.c,a.r,size,n,minD); commit(p,a,pts);
+      }
+    }else if(cross){
+      var G=Math.ceil(P/2), gband=ROWS/G;
+      for(var g=0;g<G;g++){
+        var pa=g*2, pb=pa+1, glo=Math.floor(g*gband), ghi=Math.max(glo,Math.floor((g+1)*gband)-size);
+        if(pb>=P){ a={c:ri(0,COLS-size),r:clamp(ri(glo,ghi),0,ROWS-size)}; commit(pa,a,pick(targets,[],a.c,a.r,size,n,minD)); continue; }
+        var best=null;
+        for(var t=0;t<60;t++){
+          var off=ri(1,2), c0=ri(0,COLS-size-off), r0=clamp(ri(glo,ghi),0,ROWS-size);
+          var A={c:c0,r:r0}, B={c:c0+off,r:clamp(r0+ri(-1,1),0,ROWS-size)};
+          var tk=new Set(targets.keys());
+          var qa=pick(tk,[],A.c,A.r,size,n,minD); qa.forEach(function(q){tk.add(q.i)});
+          var qb=pick(tk,[],B.c,B.r,size,n,minD);
+          best={A:A,B:B,qa:qa,qb:qb};
+          if(crossing(span(qa),span(qb))) break;
+        }
+        commit(pa,best.A,best.qa); commit(pb,best.B,best.qb);
+      }
+    }else{
+      for(p=0;p<P;p++){
         var band=ROWS/P, over=(lvl===3&&P>1)?2:0;
         var lo=Math.floor(p*band)-over, hi=Math.floor((p+1)*band)-size+over;
-        ar=clamp(ri(lo,Math.max(lo,hi)),0,ROWS-size);
-        ac=ri(0,COLS-size);
+        a={c:ri(0,COLS-size),r:clamp(ri(lo,Math.max(lo,hi)),0,ROWS-size)};
+        commit(p,a,pick(targets,[],a.c,a.r,size,n,minD));
       }
-      anchors.push({c:ac,r:ar});
-      var pts=[];
-      if(chain){
-        var old=[];
-        prev.targets.forEach(function(t,i){
-          if(t.p===p&&col(i)>=ac&&col(i)<ac+size&&row(i)>=ar&&row(i)<ar+size&&!targets.has(i)) old.push(i);
-        });
-        old.sort(function(){return Math.random()-.5});
-        old.slice(0,Math.floor(n/2)).forEach(function(i){pts.push({i:i,keep:true})});
-      }
-      var minD=lvl===3?2:1, tries=0;
-      while(pts.length<n&&tries<500){
-        tries++;
-        var i2=(ar+ri(0,size-1))*COLS+(ac+ri(0,size-1));
-        if(targets.has(i2)) continue;
-        var d=tries<250?minD:1, clash=false;
-        for(var k=0;k<pts.length;k++){ if(pts[k].i===i2||cheb(pts[k].i,i2)<d){clash=true;break;} }
-        if(clash) continue;
-        pts.push({i:i2,keep:false});
-      }
-      pts.forEach(function(q){targets.set(q.i,{p:p,keep:q.keep})});
     }
+    var crossOut=cross||(chain&&!!prev.cross);
     var reds=new Set();
     if(lvl>=2&&!strict){
       var prob=lvl===2?0.3:0.45;
@@ -307,7 +354,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
           }
       }
     }
-    return {lvl:lvl,strict:strict,targets:targets,reds:reds,anchors:anchors,t:0,hold:0,grace:0};
+    return {lvl:lvl,strict:strict,cross:crossOut,targets:targets,reds:reds,anchors:anchors,t:0,hold:0,grace:0};
   }
 
   function isBad(i){var p=S.pose; return !!p&&!p.targets.has(i)&&(p.reds.has(i)||p.strict)}
@@ -408,6 +455,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
     S.pose=makePose(lvl,strict,prev);
     var tip='';
     if(strict&&!S.seen.strict){S.seen.strict=1; tip='แตะได้เฉพาะจุดเป้าหมาย ช่องอื่นห้ามทั้งหมด!';}
+    else if(S.pose.cross&&!S.seen.cross){S.seen.cross=1; tip='ท่าไขว้! กดสีของตัวเอง เอื้อมข้ามตัวเพื่อน';}
     else if(lvl===3&&prev&&prev.lvl===3&&!S.seen.chain){S.seen.chain=1; tip='อย่าปล่อยจุดขาว! ย้ายเฉพาะจุดสีใหม่';}
     else if(lvl===3&&!S.seen.l3){S.seen.l3=1; tip='จุดห่างขึ้น ใช้สองมือสองเท้า';}
     else if(lvl===2&&!S.seen.l2){S.seen.l2=1; tip='เท้าไม่พอ ใช้มือช่วย! และห้ามแตะช่องแดง';}
@@ -492,7 +540,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
       var k=seg.dataset.k, v=b.dataset.v;
       S[k]=(k==='players'||k==='reach')?+v:v;
       syncSeg();
-      if(k==='players'||k==='reach'){ S.pose=makePose(k==='reach'?3:2,false,null); paint(); }
+      if(k==='players'||k==='reach'||k==='cross'){ S.pose=makePose(k==='reach'?3:2,false,null); paint(); }
     });
   });
   $('btnStart').addEventListener('click',begin);
