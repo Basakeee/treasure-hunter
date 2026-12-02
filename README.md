@@ -1,7 +1,9 @@
-# Tangle Up Prototype
+# Ping Ring
 
-Web prototype of a Casual Lane floor game concept: press every target point on a 10 x 17 LED floor at the same time and hold for 2 seconds. The floor only knows pressed / not pressed.
+Game design entry for a 10 x 17 LED floor: step to ping for a hidden "blip" (green = near, red = far), then step a closed ring around it to catch it.
 
-Play: open the GitHub Pages link of this repository.
+- `index.html`: web prototype
+- `gdd/`: game design document
+- `slides/`: the same content as slides
 
-Single file, no build step: `index.html`.
+No build step is needed to view the site.

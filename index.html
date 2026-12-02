@@ -1,39 +1,36 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tangle Up Prototype</title>
+<title>Ping Ring Prototype</title>
+<meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
 <style>
-*,*::before,*::after{box-sizing:border-box}
-body{margin:0}
-img{max-width:100%}
-[hidden]{display:none!important}
-/* Layout: the wall screen (HUD) sits beside the LED lane, like the real Casual Lane: screen + 10x17 floor. Stacks on phones with the screen pinned on top. */
+/* Layout: the wall screen (radar HUD) beside the LED lane, like the real setup: projector + 10x17 floor. Stacks on phones with the screen pinned on top. */
 :root{
   color-scheme: dark;
-  --bg:#0a0d16;          /* arena dark, blue-biased */
-  --panel:#121828;       /* wall screen body */
-  --line:#263049;        /* hairlines, tile seams */
-  --tile:#161d30;        /* LED tile, off */
-  --fg:#e9eefc;
-  --muted:#8f9bb8;
-  --go:#3dff9a;          /* target LED, player 1 */
-  --p2:#38d2ff;
-  --p3:#ffd23d;
-  --p4:#ff6fe0;
-  --deny:#ff3b52;        /* forbidden tile */
-  --keep:#ffffff;
-  --foot:#5b6c99;        /* a limb resting on a neutral tile */
+  --bg:#06101a;          /* deep water */
+  --panel:#0b1b27;
+  --line:#1d3646;
+  --tile:#0f2433;        /* LED tile, off */
+  --fg:#e6f4f1;
+  --muted:#8aa6ad;
+  --near:#3dff9a;        /* strong signal */
+  --mid:#ffd43b;
+  --far:#ff3b52;         /* weak signal */
+  --blip:#ffffff;
   --display:"Chakra Petch","IBM Plex Sans Thai",system-ui,sans-serif;
   --body:"IBM Plex Sans Thai","Chakra Petch",system-ui,sans-serif;
   --gap:3px;
 }
-html,body{background:var(--bg);color:var(--fg)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--fg);margin:0}
 body{
   font-family:var(--body);font-size:15px;line-height:1.5;
-  padding-block:20px 32px;
+  padding-top:max(20px, env(safe-area-inset-top, 0px));
+  padding-bottom:max(32px, env(safe-area-inset-bottom, 0px));
   padding-left:max(16px, env(safe-area-inset-left, 0px));
   padding-right:max(16px, env(safe-area-inset-right, 0px));
 }
@@ -41,6 +38,7 @@ body{
 .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
 .head h1{font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:.04em;margin:0;text-transform:uppercase}
 .head p{margin:0;color:var(--muted);font-size:13px}
+.head a{color:inherit}
 .stage{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:start}
 .screen{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:14px}
 .lane{display:flex;flex-direction:column;gap:6px;align-items:center}
@@ -48,68 +46,56 @@ body{
 .floor{
   width:min(100%,340px);min-width:300px;
   display:grid;grid-template-columns:repeat(10,1fr);gap:var(--gap);
-  padding:6px;background:#05070d;border:1px solid var(--line);border-radius:4px;
+  padding:6px;background:#02070c;border:1px solid var(--line);border-radius:4px;
   user-select:none;-webkit-user-select:none;
 }
-.floor.holdmode{touch-action:none}
-.tile{
-  aspect-ratio:1;border:0;padding:0;margin:0;border-radius:2px;background:var(--tile);
-  position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;
-}
+.tile{aspect-ratio:1;border:0;padding:0;margin:0;border-radius:2px;background:var(--tile);position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tile:focus-visible{outline:2px solid var(--fg);outline-offset:1px;z-index:2}
-.tile.red{background:var(--deny);opacity:.85}
-.tile.deny{background:#3a1220}
-.tile.tg{background:var(--c);box-shadow:0 0 10px -1px var(--c);animation:pulse 1s ease-in-out infinite}
-.tile.p0{--c:var(--p2)} .tile.p1{--c:var(--p3)} .tile.p2{--c:var(--p4)}
-.tile.tg.keep{background:transparent;box-shadow:inset 0 0 0 3px var(--keep);animation:blink .5s steps(2) infinite}
-.tile.tg.on{background:var(--keep);box-shadow:inset 0 0 0 3px var(--c),0 0 12px 0 var(--c);animation:none}
-.tile.on:not(.tg)::after{content:"";position:absolute;inset:28%;border-radius:50%;background:var(--foot)}
-.tile.red.on,.tile.deny.on{background:var(--deny);opacity:1;animation:blink .25s steps(2) infinite}
-.tile.red.on::after,.tile.deny.on::after{background:#fff}
-@keyframes pulse{50%{filter:brightness(.72)}}
-@keyframes blink{50%{opacity:.35}}
+.tile.n{background:var(--near);box-shadow:0 0 10px -1px var(--near);animation:pulse .7s ease-in-out infinite}
+.tile.m{background:var(--mid)}
+.tile.f{background:var(--far)}
+.tile.ok{background:#1f7a4d;opacity:1!important}
+.tile.blip{background:var(--blip);box-shadow:0 0 14px 2px var(--blip);opacity:1!important}
+.tile.ghost::after{content:"";position:absolute;inset:18%;border:2px dashed #ffffffaa;border-radius:50%}
+@keyframes pulse{50%{filter:brightness(.7)}}
 
-/* HUD */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .stat{min-width:0}
 .stat b{display:block;font-family:var(--display);font-weight:700;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
 .stat span{font-size:11px;color:var(--muted);letter-spacing:.06em}
-.core{display:flex;align-items:center;gap:16px}
-.ring{flex:none;width:128px;height:128px;position:relative}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:9}
-.ring .track{stroke:var(--line)}
-.ring .fill{stroke:var(--go);stroke-linecap:butt;transition:stroke .15s}
-.ring .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--display);font-weight:700;font-size:15px;line-height:1.2;padding:18px}
-.ring .mid.big{font-size:52px}
-.side{min-width:0;flex:1;display:flex;flex-direction:column;gap:8px}
-.rule{font-family:var(--display);font-weight:600;font-size:14px;padding:5px 9px;border:1px solid var(--line);border-radius:3px;align-self:flex-start}
-.rule.r2{border-color:var(--deny);color:#ff8f9c}
-.rule.r3{background:var(--deny);border-color:var(--deny);color:#fff}
+.sig{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:4px;padding:12px}
+.bars{display:flex;align-items:flex-end;gap:5px;height:44px;flex:none}
+.bars i{display:block;width:12px;background:var(--line);border-radius:2px}
+.bars i:nth-child(1){height:34%} .bars i:nth-child(2){height:67%} .bars i:nth-child(3){height:100%}
+.sig.s1 .bars i:nth-child(1){background:var(--far)}
+.sig.s2 .bars i:nth-child(-n+2){background:var(--mid)}
+.sig.s3 .bars i{background:var(--near)}
+.sigtext{min-width:0}
+.sigtext b{display:block;font-family:var(--display);font-weight:700;font-size:19px;line-height:1.2}
+.sigtext span{font-size:13px;color:var(--muted)}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--display);font-weight:600;font-size:13px;padding:5px 9px;border:1px solid var(--line);border-radius:3px}
 .msg{min-height:44px;font-size:15px;font-weight:500;text-wrap:balance}
-.msg.bad{color:#ff8f9c} .msg.good{color:var(--go)} .msg.warn{color:var(--p3)}
-.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--p3)}
-.bar i.hot{background:var(--deny)}
-.bar-cap{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);letter-spacing:.06em}
+.msg.good{color:var(--near)} .msg.warn{color:var(--mid)}
+.album{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.album div{border:1px solid var(--line);border-radius:3px;padding:6px 8px;min-width:0}
+.album b{display:block;font-family:var(--display);font-size:18px;font-variant-numeric:tabular-nums}
+.album span{font-size:11px;color:var(--muted)}
+.album div.got{border-color:var(--near)}
 
-/* setup + results */
 h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spacing:.03em;text-wrap:balance}
 .field{display:flex;flex-direction:column;gap:6px}
-.field>label,.field>.lab{font-size:12px;color:var(--muted);letter-spacing:.05em}
+.field>.lab{font-size:12px;color:var(--muted);letter-spacing:.05em}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{
-  font:500 14px var(--body);color:var(--fg);background:transparent;border:1px solid var(--line);
-  border-radius:3px;padding:7px 12px;cursor:pointer;min-height:36px;
-}
+.seg button{font:500 14px var(--body);color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:3px;padding:7px 12px;cursor:pointer;min-height:36px}
 .seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.seg button:focus-visible,.cta:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+.seg button:focus-visible,.cta:focus-visible{outline:2px solid var(--near);outline-offset:2px}
 .how{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:2px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}
+.key span{display:flex;align-items:center;gap:6px}
+.key i{display:block;width:14px;height:14px;border-radius:2px}
 .note{font-size:12.5px;color:var(--muted);margin:0}
-.cta{
-  font:700 17px var(--display);letter-spacing:.08em;text-transform:uppercase;
-  background:var(--go);color:#04140b;border:0;border-radius:3px;padding:12px 18px;cursor:pointer;align-self:flex-start;
-}
+.cta{font:700 17px var(--display);letter-spacing:.08em;text-transform:uppercase;background:var(--near);color:#04140b;border:0;border-radius:3px;padding:12px 18px;cursor:pointer;align-self:flex-start}
 .quit{font:500 13px var(--body);color:var(--muted);background:none;border:1px solid var(--line);border-radius:3px;padding:6px 10px;cursor:pointer;align-self:flex-start}
 .res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .res div b{display:block;font-family:var(--display);font-weight:700;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -119,37 +105,41 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
   .stage{grid-template-columns:minmax(0,1fr)}
   .floor{min-width:0;width:min(100%,380px)}
   body.playing .screen{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;padding:10px 12px;gap:8px}
-  body.playing .ring{width:84px;height:84px}
-  body.playing .ring .mid{font-size:12px;padding:10px}
-  body.playing .ring .mid.big{font-size:34px}
   body.playing .stat b{font-size:18px}
-  body.playing .msg{min-height:36px;font-size:13px}
-  body.playing .quit{display:none}
+  body.playing .msg{min-height:22px;font-size:13px}
+  body.playing .album,body.playing .quit{display:none}
+  body.playing .sig{padding:8px}
+  body.playing .bars{height:30px}
 }
 @media (prefers-reduced-motion:reduce){.tile{animation:none!important}}
 </style>
-
 </head>
 <body>
 <div class="wrap">
   <header class="head">
-    <h1>Tangle Up</h1>
-    <p>โปรโตไทป์เกม Casual Lane · พื้น LED 10 × 17 ช่อง · พื้นรู้แค่ "กด / ไม่กด" · v7 · <a href="gdd/" style="color:inherit">อ่าน GDD</a></p>
+    <h1>Ping Ring</h1>
+    <p>โปรโตไทป์เกม The Grid · พื้น LED 10 × 17 ช่อง · <a href="gdd/">อ่าน GDD</a> · <a href="slides/">ดูสไลด์</a></p>
   </header>
 
   <main class="stage">
     <section class="screen" id="screen">
 
       <div id="vSetup" style="display:contents">
-        <h2>เหยียบจุดให้ครบพร้อมกัน ครบเมื่อไรผ่านทันที</h2>
+        <h2>ส่งสัญญาณหาบลิปที่มองไม่เห็น แล้วเหยียบวาดวงล้อมจับ</h2>
         <ol class="how">
-          <li>กดจุดสีให้ครบทุกจุดพร้อมกัน ใช้เท้า มือ หรือเข่าก็ได้</li>
-          <li>จับคู่กัน คนหนึ่งสีฟ้า อีกคนสีเหลือง จุดสองสีไขว้กันเป็นรูปตัว X</li>
-          <li>ห้ามแตะช่องแดง</li>
+          <li>เหยียบช่องไหน ช่องนั้นติดสีบอกระยะถึงบลิป</li>
+          <li>ช่องที่ติดสีค้างอยู่ไม่กี่วินาที และเป็นเส้นล้อมไปด้วย</li>
+          <li>ล้อมบลิปให้อยู่ในวงปิดไม่เกิน 12 ช่อง คือจับได้</li>
         </ol>
+        <div class="key">
+          <span><i style="background:var(--near)"></i>เขียว ใกล้ ไม่เกิน 2 ช่อง</span>
+          <span><i style="background:var(--mid)"></i>เหลือง 3–5 ช่อง</span>
+          <span><i style="background:var(--far)"></i>แดง ไกล 6 ช่องขึ้นไป</span>
+        </div>
         <div class="field">
           <span class="lab">จำนวนผู้เล่น (สนามจริงเลือกบนแท็บเล็ตประจำเลน)</span>
           <div class="seg" data-k="players">
+            <button type="button" id="pl1" data-v="1">1 คน</button>
             <button type="button" id="pl2" data-v="2">2 คน</button>
             <button type="button" id="pl3" data-v="3">3 คน</button>
             <button type="button" id="pl4" data-v="4">4 คน</button>
@@ -157,46 +147,43 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
             <button type="button" id="pl6" data-v="6">6 คน</button>
           </div>
         </div>
+        <div class="field">
+          <span class="lab">โหมดเฉลย (เห็นตำแหน่งบลิป ใช้ดูว่าเกมทำงานอย่างไร)</span>
+          <div class="seg" data-k="reveal">
+            <button type="button" id="rvOff" data-v="off">ปิด</button>
+            <button type="button" id="rvOn" data-v="on">เปิด</button>
+          </div>
+        </div>
         <button type="button" class="cta" id="btnStart">เริ่มเล่น</button>
-        <p class="note">ในโหมดแตะ หนึ่งคนวางได้ 4 จุด แทนสองมือสองเท้า ต้องยกออกก่อนถึงจะย้ายได้ เล่นหลายคนให้แต่ละคนกดสีของตัวเอง พื้นด้านข้างเป็นท่าตัวอย่าง</p>
+        <p class="note">ขอบสนามนับเป็นกำแพง ต้อนเข้ามุมแล้วปิดแค่ด้านที่เหลือได้ เหยียบโดนตัวบลิปตรง ๆ มันจะตกใจกระโดดหนี เล่น 1–2 คนมีบลิป 1 ตัว 3–4 คนมี 2 ตัว 5–6 คนมี 3 ตัว</p>
       </div>
 
       <div id="vHud" hidden style="display:contents">
         <div class="stats">
           <div class="stat"><b id="sTime">3:00</b><span>เวลา</span></div>
           <div class="stat"><b id="sScore">0</b><span>คะแนน</span></div>
-          <div class="stat"><b id="sPose">0</b><span>ท่าที่ผ่าน</span></div>
-          <div class="stat"><b id="sCombo">×1</b><span>คอมโบ</span></div>
+          <div class="stat"><b id="sCaught">0</b><span>จับได้</span></div>
+          <div class="stat"><b id="sSteps">0</b><span>ก้าว</span></div>
         </div>
-        <div class="core">
-          <div class="ring">
-            <svg viewBox="0 0 100 100" aria-hidden="true">
-              <circle class="track" cx="50" cy="50" r="44"></circle>
-              <circle class="fill" id="ringFill" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="276.46"></circle>
-            </svg>
-            <div class="mid" id="ringMid"></div>
-          </div>
-          <div class="side">
-            <div class="rule" id="rule"></div>
-            <div class="msg" id="msg" role="status" aria-live="polite"></div>
-          </div>
+        <div class="sig" id="sig">
+          <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="sigtext"><b id="sigMain">ยังไม่มีสัญญาณ</b><span id="sigSub">เหยียบช่องไหนก็ได้เพื่อเริ่มหา</span></div>
         </div>
-        <div>
-          <div class="bar"><i id="poseBar"></i></div>
-          <div class="bar-cap"><span id="poseLeft">เวลาของท่านี้</span><span id="limbs"></span></div>
-        </div>
+        <div class="chiprow"><div class="chip" id="chipType"></div><div class="chip" id="chipLife"></div></div>
+        <div class="msg" id="msg" role="status" aria-live="polite"></div>
+        <div class="album" id="album"></div>
         <button type="button" class="quit" id="btnQuit">กลับไปตั้งค่า</button>
       </div>
 
       <div id="vOver" hidden style="display:contents">
         <h2>หมดเวลา</h2>
         <div class="res">
-          <div><b id="rPose">0</b><span>ท่าที่ผ่าน</span></div>
+          <div><b id="rCaught">0</b><span>บลิปที่จับได้</span></div>
           <div><b id="rScore">0</b><span>คะแนนรวม</span></div>
-          <div><b id="rCombo">0</b><span>คอมโบสูงสุด</span></div>
-          <div><b id="rRed">0</b><span>ครั้งที่แตะช่องแดง</span></div>
-          <div><b id="rOut">0</b><span>ท่าที่หมดเวลา</span></div>
-          <div><b id="rAvg">0</b><span>วินาทีเฉลี่ยต่อท่า</span></div>
+          <div><b id="rSteps">0</b><span>ก้าวทั้งหมด</span></div>
+          <div><b id="rAvg">–</b><span>ก้าวเฉลี่ยต่อตัว</span></div>
+          <div><b id="rBest">–</b><span>วงเล็กที่สุด (ช่อง)</span></div>
+          <div><b id="rScare">0</b><span>ครั้งที่ทำบลิปตกใจ</span></div>
         </div>
         <button type="button" class="cta" id="btnAgain">เล่นอีกรอบ</button>
         <button type="button" class="quit" id="btnBack">กลับไปตั้งค่า</button>
@@ -213,9 +200,14 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
 
 <script>
 (function(){
-  var COLS=10, ROWS=17, N=COLS*ROWS;
-  var HOLD=0.35;   /* a pose passes as soon as every point is pressed at once; this is only the flash */
-  var  GAME_T=180, GRACE=0.3, RING=276.46;
+  var COLS=10, ROWS=17, N=COLS*ROWS, GAME_T=180, MAX_AREA=12;
+  /* blip types: one per phase. move = tiles per move, every = team steps between moves, flee = runs from the last step, life = seconds a ping stays lit */
+  var TYPES=[
+    {key:'sleepy',name:'บลิปหลับ',desc:'ไม่ขยับ',move:0,every:0,flee:false,life:10},
+    {key:'walker',name:'บลิปเดินเล่น',desc:'ขยับ 1 ช่อง ทุก 3 ก้าว',move:1,every:3,flee:false,life:8},
+    {key:'jumpy',name:'บลิปขี้ตกใจ',desc:'หนีจากก้าวล่าสุด ทุก 2 ก้าว',move:1,every:2,flee:true,life:7},
+    {key:'dash',name:'บลิปสายฟ้า',desc:'หนี 2 ช่อง ทุก 2 ก้าว',move:2,every:2,flee:true,life:6}
+  ];
   var $=function(id){return document.getElementById(id)};
   var floor=$('floor'), tiles=[];
   for(var i=0;i<N;i++){
@@ -224,317 +216,190 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
     b.setAttribute('aria-label','แถว '+(Math.floor(i/COLS)+1)+' ช่อง '+(i%COLS+1));
     floor.appendChild(b); tiles.push(b);
   }
-
-  /* fixed rules: red tile resets the hold, tap to place / lift, reach 4x4, every pose crossed */
-  var S={phase:'setup',players:2,redRule:'reset',input:'tap',reach:4,cross:'all',
-         pressed:new Set(),pose:null,timeLeft:GAME_T,score:0,cleared:0,combo:0,best:0,
-         redTouches:0,timeouts:0,count:0,seen:{},msgT:0};
+  var S={phase:'setup',players:2,reveal:'off',lit:new Map(),flash:new Map(),blips:[],timeLeft:GAME_T,score:0,caught:0,steps:0,
+         scares:0,best:0,album:{},seen:{},msgT:0};
 
   function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
-  function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
   function col(i){return i%COLS} function row(i){return Math.floor(i/COLS)}
-  function cheb(a,b){return Math.max(Math.abs(col(a)-col(b)),Math.abs(row(a)-row(b)))}
-
-  function levelFor(n){return n<3?1:(n<7?2:3)}
-  /* seconds allowed per pose: shrinks each phase to raise the pressure */
-  function limitFor(lvl,strict){return strict?8:(lvl===1?15:(lvl===2?12:10))}
-
-  function pick(taken,pts,ac,ar,size,n,minD){
-    var tries=0;
-    while(pts.length<n&&tries<500){
-      tries++;
-      var i2=(ar+ri(0,size-1))*COLS+(ac+ri(0,size-1));
-      if(taken.has(i2)) continue;
-      var d=tries<250?minD:1, clash=false;
-      for(var k=0;k<pts.length;k++){ if(pts[k].i===i2||cheb(pts[k].i,i2)<d){clash=true;break;} }
-      if(clash) continue;
-      pts.push({i:i2,keep:false});
-    }
-    return pts;
+  function dist(a,b){return Math.abs(col(a)-col(b))+Math.abs(row(a)-row(b))}
+  function neigh(i){var o=[],c=col(i),r=row(i); if(c>0)o.push(i-1); if(c<COLS-1)o.push(i+1); if(r>0)o.push(i-COLS); if(r<ROWS-1)o.push(i+COLS); return o}
+  function isLit(i,now){var t=S.lit.get(i); return !!t&&t.until>now}
+  function hasBlip(i){for(var k=0;k<S.blips.length;k++) if(S.blips[k].i===i) return S.blips[k]; return null}
+  function band(d){return d<=2?'n':(d<=5?'m':'f')}
+  function phaseNow(){
+    var p=S.caught<2?0:(S.caught<5?1:(S.caught<8?2:3));
+    if(S.timeLeft<=40&&S.caught>=2) p=3;
+    return p;
   }
-  function span(pts){
-    var b={c0:99,c1:-1,r0:99,r1:-1};
-    pts.forEach(function(q){b.c0=Math.min(b.c0,col(q.i));b.c1=Math.max(b.c1,col(q.i));b.r0=Math.min(b.r0,row(q.i));b.r1=Math.max(b.r1,row(q.i));});
-    return b;
-  }
-  /* two players' points count as crossing when their bounding boxes overlap by 2+ tiles on both axes */
-  function crossing(a,b){
-    return Math.min(a.c1,b.c1)-Math.max(a.c0,b.c0)+1>=2 && Math.min(a.r1,b.r1)-Math.max(a.r0,b.r0)+1>=2;
-  }
+  function blipTarget(){return S.players<=2?1:(S.players<=4?2:3)}
 
-  /* pick the box position farthest from where this player's last two poses were, so play travels around the lane */
-  function far(sz,lo,hi,p){
-    var tr=(S.trail||(S.trail={}))[p]||[], best=null, bs=-1;
-    for(var t=0;t<14;t++){
-      var a={c:ri(0,COLS-sz),r:clamp(ri(lo,Math.max(lo,hi)),0,ROWS-sz)}, sc=40;
-      tr.forEach(function(q){sc=Math.min(sc,Math.abs(q.c-a.c)+Math.abs(q.r-a.r))});
-      sc+=Math.random();
-      if(sc>bs){bs=sc;best=a;}
+  /* tiles the blip can reach without crossing a lit tile; lane edges are walls. Stops counting past the limit. */
+  function region(start,now,limit){
+    var seen=new Set([start]), q=[start];
+    while(q.length&&seen.size<=limit){
+      var cur=q.pop(), nb=neigh(cur);
+      for(var k=0;k<nb.length;k++){ var j=nb[k]; if(!seen.has(j)&&!isLit(j,now)){ seen.add(j); q.push(j); } }
     }
-    return best;
+    return seen;
   }
-  function perm(k){var o=[];for(var i=0;i<k;i++)o.push(i);o.sort(function(){return Math.random()-.5});return o}
-
-  function makePose(lvl,strict,prev){
-    var P=S.players, n=lvl+1;
-    var size=lvl===1?2:(lvl===2?3:S.reach), minD=lvl===3?2:1;
-    var targets=new Map(), anchors=[];
-    var cross=P>=2&&S.phase!=='tutorial'&&Math.random()<(S.cross==='all'?1:0.5);
-    /* a chained pose (keep half, move half) only follows a pose of the same kind */
-    var chain=!!(lvl===3&&prev&&prev.lvl===3&&cross===!!prev.cross&&!prev.chained);  /* never two chained poses in a row: the next one relocates */
-    function commit(p,a,pts,col){ var cc=(col===undefined?p%2:col); anchors[p]=a; var tr=(S.trail||(S.trail={})); (tr[p]=tr[p]||[]).push(a); if(tr[p].length>2) tr[p].shift(); pts.forEach(function(q){targets.set(q.i,{p:p,keep:q.keep,col:cc})}); }
-    function kept(p,ok){
-      var old=[];
-      prev.targets.forEach(function(t,i){ if(t.p===p&&!targets.has(i)&&ok(i)) old.push(i); });
-      old.sort(function(){return Math.random()-.5});
-      return old.slice(0,Math.floor(n/2)).map(function(i){return {i:i,keep:true}});
+  function spawn(){
+    var now=performance.now(), best=-1, pick=-1;
+    for(var t=0;t<60;t++){
+      var i=ri(0,N-1);
+      if(isLit(i,now)||hasBlip(i)) continue;
+      if(region(i,now,MAX_AREA).size<=MAX_AREA) continue;      /* never spawn already trapped */
+      var score=40;
+      S.lit.forEach(function(v,j){ if(v.until>now) score=Math.min(score,dist(i,j)); });
+      S.blips.forEach(function(b){ score=Math.min(score,dist(i,b.i)); });
+      if(score>best){best=score;pick=i;}
     }
-    function plain(p,lo,hi){
-      var a;
-      if(chain) a={c:clamp(prev.anchors[p].c+ri(-1,1),0,COLS-size),r:clamp(prev.anchors[p].r+ri(-1,1),0,ROWS-size)};
-      else a=far(size,lo,hi,p);
-      var pts=chain?kept(p,function(i){return col(i)>=a.c&&col(i)<a.c+size&&row(i)>=a.r&&row(i)<a.r+size}):[];
-      commit(p,a,pick(targets,pts,a.c,a.r,size,n,minD));
-    }
-    if(cross){
-      /* X pose: one player owns the top-left and bottom-right corners of a shared box,
-         the partner owns top-right and bottom-left, so their bodies have to cross in the middle */
-      var s=lvl===1?3:Math.max(4,size), h=Math.floor(s/2);
-      var G=Math.max(1,Math.floor(P/2)), gband=ROWS/G, go=perm(G);
-      for(var g=0;g<G;g++){
-        var pa=g*2, pb=pa+1, glo=Math.floor(go[g]*gband), ghi=Math.max(glo,Math.floor((go[g]+1)*gband)-s);
-        var trio=(g===G-1&&P%2===1);
-        var A;
-        if(chain) A={c:clamp(prev.anchors[pa].c+ri(-1,1),0,COLS-s),r:clamp(prev.anchors[pa].r+ri(-1,1),0,ROWS-s)};
-        else A=far(s,glo,ghi,pa);
-        var quad=function(right,bottom){
-          var out=[], c0=right?A.c+s-h:A.c, r0=bottom?A.r+s-h:A.r;
-          for(var r=r0;r<r0+h;r++) for(var c=c0;c<c0+h;c++) out.push(r*COLS+c);
-          return out;
-        };
-        var box=[]; for(var br=A.r;br<A.r+s;br++) for(var bc=A.c;bc<A.c+s;bc++) box.push(br*COLS+bc);
-        var flip=Math.random()<.5;
-        var own=[[quad(false,false),quad(true,true)],[quad(true,false),quad(false,true)]];
-        if(flip) own.reverse();
-        var half=function(bottom){var out=[],r0=bottom?A.r+s-h:A.r;for(var r=r0;r<r0+h;r++)for(var c=A.c;c<A.c+s;c++)out.push(r*COLS+c);return out;};
-        var mem=[pa,pb];
-        if(trio){ mem.push(pa+2); own.push([half(false),half(true)]); }   /* third player: top and bottom of the same box */
-        mem.forEach(function(p,k){
-          var qs=own[k];
-          var pts=chain?kept(p,function(i){return qs[0].indexOf(i)>=0||qs[1].indexOf(i)>=0}):[];
-          var guard=0;
-          var free=function(list){return list.filter(function(i){return !targets.has(i)&&!pts.some(function(q){return q.i===i})})};
-          while(pts.length<n&&guard++<200){
-            var cnt=[0,0];
-            pts.forEach(function(q){ if(qs[0].indexOf(q.i)>=0) cnt[0]++; else if(qs[1].indexOf(q.i)>=0) cnt[1]++; });
-            var w=cnt[0]<cnt[1]?0:(cnt[1]<cnt[0]?1:ri(0,1));
-            var f=free(qs[w]); if(!f.length) f=free(qs[1-w]); if(!f.length) f=free(box); if(!f.length) break;
-            pts.push({i:f[ri(0,f.length-1)],keep:false});
-          }
-          commit(p,A,pts,k);
-        });
+    if(pick<0) return;
+    var p=phaseNow();
+    S.blips.push({i:pick,type:p,count:0});
+    if(!S.seen['t'+p]){ S.seen['t'+p]=1; say('มีสัญญาณใหม่: '+TYPES[p].name+' '+TYPES[p].desc,'warn',4); }
+  }
+  function moveBlip(b,last,now){
+    var T=TYPES[b.type];
+    for(var k=0;k<T.move;k++){
+      var opt=neigh(b.i).filter(function(j){return !isLit(j,now)&&!hasBlip(j)});
+      if(!opt.length) break;
+      if(T.flee){
+        var far=-1; opt.forEach(function(j){far=Math.max(far,dist(j,last))});
+        opt=opt.filter(function(j){return dist(j,last)===far});
       }
-    }else{
-      var po=perm(P);
-      for(var p=0;p<P;p++){
-        var band=ROWS/P, over=(lvl===3&&P>1)?2:0;
-        plain(p,Math.floor(po[p]*band)-over,Math.floor((po[p]+1)*band)-size+over);
-      }
-    }
-    var crossOut=cross;
-    var reds=new Set();
-    if(lvl>=2&&!strict){
-      var prob=lvl===2?0.3:0.45;
-      for(var p2=0;p2<P;p2++){
-        var c0=99,c1=-1,r0=99,r1=-1;
-        targets.forEach(function(t,i){ if(t.p===p2){c0=Math.min(c0,col(i));c1=Math.max(c1,col(i));r0=Math.min(r0,row(i));r1=Math.max(r1,row(i));} });
-        if(c1<0) continue;
-        for(var r=clamp(r0-1,0,ROWS-1);r<=clamp(r1+1,0,ROWS-1);r++)
-          for(var c=clamp(c0-1,0,COLS-1);c<=clamp(c1+1,0,COLS-1);c++){
-            var j=r*COLS+c;
-            if(!targets.has(j)&&!S.pressed.has(j)&&Math.random()<prob) reds.add(j);
-          }
-      }
-    }
-    return {lvl:lvl,strict:strict,chained:chain,cross:crossOut,targets:targets,reds:reds,anchors:anchors,limit:limitFor(lvl,strict),tickAt:3,t:0,hold:0,grace:0};
-  }
-
-  function isBad(i){var p=S.pose; return !!p&&!p.targets.has(i)&&(p.reds.has(i)||p.strict)}
-
-  function paint(){
-    var p=S.pose;
-    for(var i=0;i<N;i++){
-      var c='tile';
-      if(p){
-        var t=p.targets.get(i);
-        if(t){ c+=' tg p'+t.col; if(t.keep) c+=' keep'; }
-        else if(p.reds.has(i)) c+=' red';
-        else if(p.strict) c+=' deny';
-      }
-      if(S.pressed.has(i)) c+=' on';
-      if(tiles[i].className!==c) tiles[i].className=c;
+      b.i=opt[ri(0,opt.length-1)];
     }
   }
-
-  function say(text,kind,secs){
-    var m=$('msg'); m.textContent=text; m.className='msg'+(kind?' '+kind:'');
-    S.msgT=secs||2.5;
+  function checkCatch(now){
+    var gotAny=false;
+    S.blips.slice().forEach(function(b){
+      var reg=region(b.i,now,MAX_AREA);
+      if(reg.size>MAX_AREA) return;
+      gotAny=true;
+      var gain=100+Math.max(0,100-10*(reg.size-1));
+      S.score+=gain; S.caught++;
+      S.album[b.type]=(S.album[b.type]||0)+1;
+      if(!S.best||reg.size<S.best) S.best=reg.size;
+      reg.forEach(function(j){S.flash.set(j,{until:now+900,blip:j===b.i})});
+      S.blips.splice(S.blips.indexOf(b),1);
+      say('จับได้! '+TYPES[b.type].name+' +'+gain+' (วง '+reg.size+' ช่อง)','good',3);
+      beep(880,0.2);
+      setTimeout(function(){ if(S.phase==='play'&&S.blips.length<blipTarget()) spawn(); },1000);
+    });
+    return gotAny;
   }
 
+  function step(i){
+    if(S.phase!=='play') return;
+    var now=performance.now();
+    var hit=hasBlip(i);
+    if(hit){
+      /* stepping on a blip scares it: it jumps 3-4 tiles away, over any line */
+      var cands=[];
+      for(var j=0;j<N;j++){ var dj=dist(i,j); if(dj>=3&&dj<=4&&!isLit(j,now)&&!hasBlip(j)) cands.push(j); }
+      if(cands.length) hit.i=cands[ri(0,cands.length-1)];
+      S.scares++; say('เหยียบโดนตัวบลิป มันตกใจกระโดดหนี!','warn',3); beep(200,0.15);
+    }
+    S.steps++; S.score=Math.max(0,S.score-1);
+    var d=40; S.blips.forEach(function(b){d=Math.min(d,dist(i,b.i))});
+    var bd=S.blips.length?band(d):'f';
+    var life=TYPES[phaseNow()].life;
+    S.lit.set(i,{until:now+life*1000,life:life*1000,band:bd});
+    signal(bd);
+    if(!hit) beep(bd==='n'?760:(bd==='m'?520:300));
+    if(!checkCatch(now)){
+      S.blips.forEach(function(b){
+        var T=TYPES[b.type]; if(!T.every) return;
+        b.count++; if(b.count>=T.every){ b.count=0; moveBlip(b,i,now); }
+      });
+      checkCatch(now);
+    }
+  }
+  function signal(bd){
+    $('sig').className='sig '+(bd==='n'?'s3':(bd==='m'?'s2':'s1'));
+    $('sigMain').textContent=bd==='n'?'สัญญาณแรง':(bd==='m'?'สัญญาณกลาง':'สัญญาณอ่อน');
+    $('sigSub').textContent=bd==='n'?'บลิปอยู่ไม่เกิน 2 ช่องจากก้าวนี้ เริ่มวาดวงล้อมได้':(bd==='m'?'บลิปอยู่ห่าง 3–5 ช่อง':'บลิปอยู่ห่าง 6 ช่องขึ้นไป');
+  }
+  function say(text,kind,secs){ var m=$('msg'); m.textContent=text; m.className='msg'+(kind?' '+kind:''); S.msgT=secs||2.5; }
   var actx=null;
   function beep(f,d){
     try{
       if(!actx){var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; actx=new AC();}
       var o=actx.createOscillator(), g=actx.createGain();
-      o.frequency.value=f; o.type='square'; g.gain.value=0.04;
+      o.frequency.value=f; o.type='sine'; g.gain.value=0.05;
       o.connect(g); g.connect(actx.destination);
-      o.start(); g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+(d||0.08)); o.stop(actx.currentTime+(d||0.08));
+      o.start(); g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+(d||0.09)); o.stop(actx.currentTime+(d||0.09));
     }catch(e){}
   }
 
-  function live(){return S.phase==='tutorial'||S.phase==='play'}
-
-  function press(i){
-    if(!live()||S.pressed.has(i)) return;
-    if(S.input==='tap'&&S.pressed.size>=S.players*4){ say('มือเท้าครบแล้ว ยกออกหนึ่งจุดก่อน','warn'); beep(160,0.1); return; }
-    S.pressed.add(i);
-    if(isBad(i)){
-      S.redTouches++;
-      if(S.redRule==='penalty'){ S.score=Math.max(0,S.score-20); say('แตะช่องแดง −20 คะแนน','bad'); }
-      else { S.pose.hold=0; say('แตะช่องแดง ต้องออกก่อนท่าถึงจะผ่าน','bad'); }
-      beep(120,0.18);
-    }else beep(S.pose.targets.has(i)?660:330);
-    paint();
+  function paint(now){
+    for(var i=0;i<N;i++){
+      var c='tile', op='';
+      var fl=S.flash.get(i);
+      if(fl&&fl.until>now){ c+=fl.blip?' blip':' ok'; }
+      else{
+        var t=S.lit.get(i);
+        if(t&&t.until>now){ c+=' '+t.band; op=String(Math.round((0.4+0.6*Math.min(1,(t.until-now)/t.life))*100)/100); }
+        if(S.reveal==='on'&&S.phase==='play'&&hasBlip(i)) c+=' ghost';
+      }
+      var el=tiles[i];
+      if(el.className!==c) el.className=c;
+      if(el.style.opacity!==op) el.style.opacity=op;
+    }
   }
-  function release(i){
-    if(!S.pressed.has(i)) return;
-    S.pressed.delete(i); paint();
+  function hud(dt){
+    if(S.phase!=='play') return;
+    var t=Math.max(0,Math.ceil(S.timeLeft));
+    $('sTime').textContent=Math.floor(t/60)+':'+('0'+(t%60)).slice(-2);
+    $('sScore').textContent=S.score; $('sCaught').textContent=S.caught; $('sSteps').textContent=S.steps;
+    var p=phaseNow();
+    $('chipType').textContent='เฟส '+(p+1)+' · '+TYPES[p].name+' ('+TYPES[p].desc+')';
+    $('chipLife').textContent='สีค้าง '+TYPES[p].life+' วินาที';
+    var a=$('album'), html='';
+    TYPES.forEach(function(T,k){ var n=S.album[k]||0; html+='<div class="'+(n?'got':'')+'"><b>'+n+'</b><span>'+T.name+'</span></div>'; });
+    if(a.innerHTML!==html) a.innerHTML=html;
+    S.msgT-=dt; if(S.msgT<=0&&$('msg').textContent) $('msg').textContent='';
   }
 
-  /* input */
-  var ptr=new Map();
-  floor.addEventListener('pointerdown',function(e){
-    if(S.input!=='hold') return;
-    var t=e.target.closest('.tile'); if(!t) return;
-    e.preventDefault();
-    try{t.releasePointerCapture(e.pointerId)}catch(err){}
-    var i=+t.dataset.i; ptr.set(e.pointerId,i); press(i);
-  });
-  function up(e){ if(ptr.has(e.pointerId)){ release(ptr.get(e.pointerId)); ptr.delete(e.pointerId); } }
-  window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up);
-  floor.addEventListener('click',function(e){
-    var t=e.target.closest('.tile'); if(!t) return;
-    if(S.input==='hold'&&e.detail!==0) return;   /* keyboard still toggles in hold mode */
-    var i=+t.dataset.i;
-    if(S.pressed.has(i)) release(i); else press(i);
-  });
-  floor.addEventListener('contextmenu',function(e){e.preventDefault()});
-
-  /* flow */
   function show(v){
     $('vSetup').hidden=v!=='setup'; $('vHud').hidden=v!=='hud'; $('vOver').hidden=v!=='over';
     document.body.classList.toggle('playing',v==='hud');
   }
-  function toSetup(){
-    S.phase='setup'; S.pressed.clear(); S.pose=makePose(2,false,null);
-    floor.classList.toggle('holdmode',false); show('setup'); paint();
+  function demo(){
+    /* resting state for the setup screen: a search trail that ends in a ring around a caught blip */
+    var far=1e15;
+    S.lit.clear(); S.flash.clear(); S.blips=[];
+    [[1,14,'f'],[3,12,'f'],[4,10,'m'],[5,8,'m'],[6,6,'n'],[6,4,'n'],[5,5,'n'],[7,5,'n']].forEach(function(a){
+      S.lit.set(a[1]*COLS+a[0],{until:far,life:far,band:a[2]});
+    });
+    S.flash.set(5*COLS+6,{until:far,blip:true});
   }
+  function toSetup(){ S.phase='setup'; demo(); show('setup'); }
   function begin(){
-    S.pressed.clear(); ptr.clear();
-    S.timeLeft=GAME_T; S.score=0; S.cleared=0; S.combo=0; S.best=0; S.redTouches=0; S.timeouts=0; S.seen={}; S.trail={};
-    S.phase='tutorial'; S.pose=makePose(1,false,null);
-    floor.classList.toggle('holdmode',S.input==='hold');
-    show('hud'); paint();
-    say('ท่าสอน ไม่จับเวลา กดจุดสีให้ครบพร้อมกัน','',999);
-  }
-  function startPlay(){
-    S.phase='play'; S.score=0; S.pose=makePose(1,false,null); paint();
-    say('เริ่ม! ผ่านให้ได้มากท่าที่สุด','good');
-  }
-  function nextPose(prev,lead){
-    var lvl=levelFor(S.cleared);
-    var strict=S.cleared>=11||(S.timeLeft<=40&&S.cleared>=3);
-    S.pose=makePose(lvl,strict,prev);
-    var tip='';
-    if(strict&&!S.seen.strict){S.seen.strict=1; tip='แตะได้เฉพาะจุดเป้าหมาย ช่องอื่นห้ามทั้งหมด!';}
-    else if(S.pose.cross&&!S.seen.cross){S.seen.cross=1; tip='ท่าไขว้! สีของเราอยู่สองมุมทแยง เอื้อมข้ามตัวเพื่อน';}
-    else if(lvl===3&&prev&&prev.lvl===3&&!S.seen.chain){S.seen.chain=1; tip='อย่าปล่อยจุดขาว! ย้ายเฉพาะจุดสีใหม่';}
-    else if(lvl===3&&!S.seen.l3){S.seen.l3=1; tip='จุดห่างขึ้น ใช้สองมือสองเท้า';}
-    else if(lvl===2&&!S.seen.l2){S.seen.l2=1; tip='เท้าไม่พอ ใช้มือช่วย! และห้ามแตะช่องแดง';}
-    if(!tip&&prev&&S.pose.limit<prev.limit) tip='เร็วขึ้น! เหลือท่าละ '+S.pose.limit+' วินาที';
-    if(tip) say(tip,'warn',4); else if(lead) say(lead.t,lead.k);
-    paint();
-  }
-  function passPose(){
-    var p=S.pose; beep(880,0.2);
-    if(S.phase==='tutorial'){ S.phase='count'; S.count=3; S.pose=null; paint(); say('เข้าใจแล้ว! เตรียมตัว','good',3); return; }
-    var mult=1+Math.min(S.combo,8)*0.25;
-    var gain=Math.round((p.targets.size*10+Math.round(Math.max(0,1-p.t/p.limit)*60))*mult);
-    S.score+=gain; S.cleared++; S.combo++; S.best=Math.max(S.best,S.combo);
-    nextPose(p,{t:'ผ่าน! +'+gain,k:'good'});
-  }
-  function timeoutPose(){
-    S.timeouts++; S.combo=0; beep(200,0.2);
-    nextPose(null,{t:'หมดเวลาท่านี้ เปลี่ยนท่าใหม่ คอมโบขาด',k:'warn'});
+    S.lit.clear(); S.flash.clear(); S.blips=[];
+    S.timeLeft=GAME_T; S.score=0; S.caught=0; S.steps=0; S.scares=0; S.best=0; S.album={}; S.seen={};
+    S.phase='play'; show('hud');
+    $('sig').className='sig'; $('sigMain').textContent='ยังไม่มีสัญญาณ'; $('sigSub').textContent='เหยียบช่องไหนก็ได้เพื่อเริ่มหา';
+    $('msg').textContent='';
+    for(var k=0;k<blipTarget();k++) spawn();
   }
   function endGame(){
-    S.phase='over'; S.pose=null; S.pressed.clear(); paint();
-    $('rPose').textContent=S.cleared; $('rScore').textContent=S.score; $('rCombo').textContent=S.best;
-    $('rRed').textContent=S.redTouches; $('rOut').textContent=S.timeouts;
-    $('rAvg').textContent=S.cleared?(GAME_T/S.cleared).toFixed(1):'–';
+    S.phase='over'; S.lit.clear(); S.flash.clear(); S.blips=[];
+    $('rCaught').textContent=S.caught; $('rScore').textContent=S.score; $('rSteps').textContent=S.steps;
+    $('rAvg').textContent=S.caught?(S.steps/S.caught).toFixed(1):'–';
+    $('rBest').textContent=S.best||'–'; $('rScare').textContent=S.scares;
     show('over');
-  }
-
-  function hud(dt){
-    if(S.phase==='setup'||S.phase==='over') return;
-    var t=Math.max(0,Math.ceil(S.timeLeft));
-    $('sTime').textContent=Math.floor(t/60)+':'+('0'+(t%60)).slice(-2);
-    $('sScore').textContent=S.score; $('sPose').textContent=S.cleared;
-    $('sCombo').textContent='×'+(1+Math.min(S.combo,8)*0.25);
-    var mid=$('ringMid'), fill=$('ringFill'), p=S.pose, rule=$('rule');
-    if(S.phase==='count'){
-      mid.className='mid big'; mid.textContent=Math.max(1,Math.ceil(S.count));
-      fill.setAttribute('stroke-dashoffset',RING); $('poseBar').style.width='0%';
-      rule.className='rule'; rule.textContent='เตรียมตัว'; $('limbs').textContent=''; return;
-    }
-    var left=0; p.targets.forEach(function(_,i){ if(!S.pressed.has(i)) left++; });
-    var bad=false; if(S.redRule==='reset') S.pressed.forEach(function(i){ if(isBad(i)) bad=true; });
-    mid.className='mid';
-    mid.textContent=left>0?('เหลือ '+left+' จุด'):(bad?'ออกจากช่องแดง':'ครบ!');
-    fill.setAttribute('stroke-dashoffset',(RING*(1-Math.min(1,p.hold/HOLD))).toFixed(1));
-    fill.style.stroke=bad?'var(--deny)':'var(--go)';
-    var rem=Math.max(0,p.limit-p.t), pb=$('poseBar');
-    pb.style.width=(S.phase==='play'?Math.min(100,p.t/p.limit*100):0)+'%';
-    pb.className=(S.phase==='play'&&rem<=3)?'hot':'';
-    $('poseLeft').textContent=S.phase==='play'?('ท่านี้เหลือ '+Math.ceil(rem)+' วินาที (ท่าละ '+p.limit+')'):'ท่าสอน ไม่จับเวลา';
-    if(p.strict){rule.className='rule r3'; rule.textContent='แตะได้เฉพาะจุดเป้าหมาย';}
-    else if(p.reds.size){rule.className='rule r2'; rule.textContent='ห้ามแตะช่องแดง';}
-    else{rule.className='rule'; rule.textContent='ยืนช่องอื่นได้';}
-    $('limbs').textContent=S.input==='tap'?('มือเท้าที่ใช้ '+S.pressed.size+' / '+S.players*4):('กดอยู่ '+S.pressed.size+' ช่อง');
-    if(S.msgT<900){ S.msgT-=dt; if(S.msgT<=0&&$('msg').textContent){ $('msg').textContent=''; } }
   }
 
   var last=performance.now();
   function tick(now){
     var dt=Math.min(0.1,(now-last)/1000); last=now;
-    if(S.phase==='count'){ S.count-=dt; if(S.count<=0) startPlay(); }
-    else if(live()){
-      var p=S.pose, all=true, bad=false;
-      p.targets.forEach(function(_,i){ if(!S.pressed.has(i)) all=false; });
-      if(S.redRule==='reset') S.pressed.forEach(function(i){ if(isBad(i)) bad=true; });
-      if(all&&!bad){ p.hold+=dt; p.grace=GRACE; }
-      else if(p.hold>0){ p.grace-=dt; if(p.grace<=0) p.hold=0; }
-      if(S.phase==='play'){ p.t+=dt; S.timeLeft-=dt; }
-      if(p.hold>=HOLD) passPose();
-      else if(S.phase==='play'&&S.timeLeft<=0) endGame();
-      else if(S.phase==='play'&&p.t>=p.limit) timeoutPose();
-      else if(S.phase==='play'&&p.limit-p.t<=p.tickAt){ p.tickAt--; beep(520,0.05); }
-    }
-    hud(dt);
+    if(S.phase==='play'){ S.timeLeft-=dt; if(S.timeLeft<=0) endGame(); }
+    paint(now); hud(dt);
     requestAnimationFrame(tick);
   }
 
-  /* setup controls */
+  floor.addEventListener('click',function(e){ var t=e.target.closest('.tile'); if(t) step(+t.dataset.i); });
   function syncSeg(){
     document.querySelectorAll('.seg').forEach(function(seg){
       var k=seg.dataset.k;
@@ -544,10 +409,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
   document.querySelectorAll('.seg').forEach(function(seg){
     seg.addEventListener('click',function(e){
       var b=e.target.closest('button'); if(!b) return;
-      var k=seg.dataset.k, v=b.dataset.v;
-      S[k]=(k==='players'||k==='reach')?+v:v;
-      syncSeg();
-      if(k==='players'||k==='reach'||k==='cross'){ S.pose=makePose(k==='reach'?3:2,false,null); paint(); }
+      var k=seg.dataset.k; S[k]=k==='players'?+b.dataset.v:b.dataset.v; syncSeg();
     });
   });
   $('btnStart').addEventListener('click',begin);
