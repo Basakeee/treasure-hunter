@@ -60,7 +60,7 @@ body{
 .tile.red{background:var(--deny);opacity:.85}
 .tile.deny{background:#3a1220}
 .tile.tg{background:var(--c);box-shadow:0 0 10px -1px var(--c);animation:pulse 1s ease-in-out infinite}
-.tile.p0{--c:var(--go)} .tile.p1{--c:var(--p2)} .tile.p2{--c:var(--p3)} .tile.p3{--c:var(--p4)}
+.tile.p0{--c:var(--p2)} .tile.p1{--c:var(--p3)} .tile.p2{--c:var(--p4)}
 .tile.tg.keep{background:transparent;box-shadow:inset 0 0 0 3px var(--keep);animation:blink .5s steps(2) infinite}
 .tile.tg.on{background:var(--keep);box-shadow:inset 0 0 0 3px var(--c),0 0 12px 0 var(--c);animation:none}
 .tile.on:not(.tg)::after{content:"";position:absolute;inset:28%;border-radius:50%;background:var(--foot)}
@@ -134,26 +134,27 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
 <div class="wrap">
   <header class="head">
     <h1>Tangle Up</h1>
-    <p>โปรโตไทป์เกม Casual Lane · พื้น LED 10 × 17 ช่อง · พื้นรู้แค่ "กด / ไม่กด" · v6 · <a href="gdd/" style="color:inherit">อ่าน GDD</a></p>
+    <p>โปรโตไทป์เกม Casual Lane · พื้น LED 10 × 17 ช่อง · พื้นรู้แค่ "กด / ไม่กด" · v7 · <a href="gdd/" style="color:inherit">อ่าน GDD</a></p>
   </header>
 
   <main class="stage">
     <section class="screen" id="screen">
 
       <div id="vSetup" style="display:contents">
-        <h2>กดจุดให้ครบพร้อมกัน แล้วค้างไว้ 2 วินาที</h2>
+        <h2>เหยียบจุดให้ครบพร้อมกัน ครบเมื่อไรผ่านทันที</h2>
         <ol class="how">
           <li>กดจุดสีให้ครบทุกจุดพร้อมกัน ใช้เท้า มือ หรือเข่าก็ได้</li>
-          <li>ครบแล้วค้างไว้จนวงแหวนเต็ม</li>
+          <li>จับคู่กัน คนหนึ่งสีฟ้า อีกคนสีเหลือง จุดสองสีไขว้กันเป็นรูปตัว X</li>
           <li>ห้ามแตะช่องแดง</li>
         </ol>
         <div class="field">
-          <span class="lab">จำนวนผู้เล่น</span>
+          <span class="lab">จำนวนผู้เล่น (สนามจริงเลือกบนแท็บเล็ตประจำเลน)</span>
           <div class="seg" data-k="players">
-            <button type="button" id="pl1" data-v="1">1 คน</button>
             <button type="button" id="pl2" data-v="2">2 คน</button>
             <button type="button" id="pl3" data-v="3">3 คน</button>
             <button type="button" id="pl4" data-v="4">4 คน</button>
+            <button type="button" id="pl5" data-v="5">5 คน</button>
+            <button type="button" id="pl6" data-v="6">6 คน</button>
           </div>
         </div>
         <button type="button" class="cta" id="btnStart">เริ่มเล่น</button>
@@ -213,7 +214,8 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
 <script>
 (function(){
   var COLS=10, ROWS=17, N=COLS*ROWS;
-  var HOLD=2, GAME_T=180, GRACE=0.3, RING=276.46;
+  var HOLD=0.35;   /* a pose passes as soon as every point is pressed at once; this is only the flash */
+  var  GAME_T=180, GRACE=0.3, RING=276.46;
   var $=function(id){return document.getElementById(id)};
   var floor=$('floor'), tiles=[];
   for(var i=0;i<N;i++){
@@ -280,7 +282,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
     var cross=P>=2&&S.phase!=='tutorial'&&Math.random()<(S.cross==='all'?1:0.5);
     /* a chained pose (keep half, move half) only follows a pose of the same kind */
     var chain=!!(lvl===3&&prev&&prev.lvl===3&&cross===!!prev.cross&&!prev.chained);  /* never two chained poses in a row: the next one relocates */
-    function commit(p,a,pts){ anchors[p]=a; var tr=(S.trail||(S.trail={})); (tr[p]=tr[p]||[]).push(a); if(tr[p].length>2) tr[p].shift(); pts.forEach(function(q){targets.set(q.i,{p:p,keep:q.keep})}); }
+    function commit(p,a,pts,col){ var cc=(col===undefined?p%2:col); anchors[p]=a; var tr=(S.trail||(S.trail={})); (tr[p]=tr[p]||[]).push(a); if(tr[p].length>2) tr[p].shift(); pts.forEach(function(q){targets.set(q.i,{p:p,keep:q.keep,col:cc})}); }
     function kept(p,ok){
       var old=[];
       prev.targets.forEach(function(t,i){ if(t.p===p&&!targets.has(i)&&ok(i)) old.push(i); });
@@ -298,10 +300,10 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
       /* X pose: one player owns the top-left and bottom-right corners of a shared box,
          the partner owns top-right and bottom-left, so their bodies have to cross in the middle */
       var s=lvl===1?3:Math.max(4,size), h=Math.floor(s/2);
-      var G=Math.ceil(P/2), gband=ROWS/G, go=perm(G);
+      var G=Math.max(1,Math.floor(P/2)), gband=ROWS/G, go=perm(G);
       for(var g=0;g<G;g++){
         var pa=g*2, pb=pa+1, glo=Math.floor(go[g]*gband), ghi=Math.max(glo,Math.floor((go[g]+1)*gband)-s);
-        if(pb>=P){ plain(pa,glo,ghi-(size-s)); continue; }
+        var trio=(g===G-1&&P%2===1);
         var A;
         if(chain) A={c:clamp(prev.anchors[pa].c+ri(-1,1),0,COLS-s),r:clamp(prev.anchors[pa].r+ri(-1,1),0,ROWS-s)};
         else A=far(s,glo,ghi,pa);
@@ -314,7 +316,10 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
         var flip=Math.random()<.5;
         var own=[[quad(false,false),quad(true,true)],[quad(true,false),quad(false,true)]];
         if(flip) own.reverse();
-        [pa,pb].forEach(function(p,k){
+        var half=function(bottom){var out=[],r0=bottom?A.r+s-h:A.r;for(var r=r0;r<r0+h;r++)for(var c=A.c;c<A.c+s;c++)out.push(r*COLS+c);return out;};
+        var mem=[pa,pb];
+        if(trio){ mem.push(pa+2); own.push([half(false),half(true)]); }   /* third player: top and bottom of the same box */
+        mem.forEach(function(p,k){
           var qs=own[k];
           var pts=chain?kept(p,function(i){return qs[0].indexOf(i)>=0||qs[1].indexOf(i)>=0}):[];
           var guard=0;
@@ -326,7 +331,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
             var f=free(qs[w]); if(!f.length) f=free(qs[1-w]); if(!f.length) f=free(box); if(!f.length) break;
             pts.push({i:f[ri(0,f.length-1)],keep:false});
           }
-          commit(p,A,pts);
+          commit(p,A,pts,k);
         });
       }
     }else{
@@ -362,7 +367,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
       var c='tile';
       if(p){
         var t=p.targets.get(i);
-        if(t){ c+=' tg p'+t.p; if(t.keep) c+=' keep'; }
+        if(t){ c+=' tg p'+t.col; if(t.keep) c+=' keep'; }
         else if(p.reds.has(i)) c+=' red';
         else if(p.strict) c+=' deny';
       }
@@ -396,7 +401,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
     if(isBad(i)){
       S.redTouches++;
       if(S.redRule==='penalty'){ S.score=Math.max(0,S.score-20); say('แตะช่องแดง −20 คะแนน','bad'); }
-      else { S.pose.hold=0; say('แตะช่องแดง ต้องเริ่มค้างใหม่','bad'); }
+      else { S.pose.hold=0; say('แตะช่องแดง ต้องออกก่อนท่าถึงจะผ่าน','bad'); }
       beep(120,0.18);
     }else beep(S.pose.targets.has(i)?660:330);
     paint();
@@ -440,7 +445,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
     S.phase='tutorial'; S.pose=makePose(1,false,null);
     floor.classList.toggle('holdmode',S.input==='hold');
     show('hud'); paint();
-    say('ท่าสอน ไม่จับเวลา กดจุดสีให้ครบพร้อมกัน แล้วค้างไว้','',999);
+    say('ท่าสอน ไม่จับเวลา กดจุดสีให้ครบพร้อมกัน','',999);
   }
   function startPlay(){
     S.phase='play'; S.score=0; S.pose=makePose(1,false,null); paint();
@@ -495,7 +500,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
     var left=0; p.targets.forEach(function(_,i){ if(!S.pressed.has(i)) left++; });
     var bad=false; if(S.redRule==='reset') S.pressed.forEach(function(i){ if(isBad(i)) bad=true; });
     mid.className='mid';
-    mid.textContent=left>0?('เหลือ '+left+' จุด'):(bad?'ออกจากช่องแดง':'ค้างไว้!');
+    mid.textContent=left>0?('เหลือ '+left+' จุด'):(bad?'ออกจากช่องแดง':'ครบ!');
     fill.setAttribute('stroke-dashoffset',(RING*(1-Math.min(1,p.hold/HOLD))).toFixed(1));
     fill.style.stroke=bad?'var(--deny)':'var(--go)';
     var rem=Math.max(0,p.limit-p.t), pb=$('poseBar');
