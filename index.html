@@ -90,6 +90,7 @@ body{
 .msg.bad{color:#ff8f9c} .msg.good{color:var(--go)} .msg.warn{color:var(--p3)}
 .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--p3)}
+.bar i.hot{background:var(--deny)}
 .bar-cap{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);letter-spacing:.06em}
 
 /* setup + results */
@@ -133,7 +134,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
 <div class="wrap">
   <header class="head">
     <h1>Tangle Up</h1>
-    <p>โปรโตไทป์เกม Casual Lane · พื้น LED 10 × 17 ช่อง · พื้นรู้แค่ "กด / ไม่กด" · v3</p>
+    <p>โปรโตไทป์เกม Casual Lane · พื้น LED 10 × 17 ช่อง · พื้นรู้แค่ "กด / ไม่กด" · v4</p>
   </header>
 
   <main class="stage">
@@ -210,7 +211,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
         </div>
         <div>
           <div class="bar"><i id="poseBar"></i></div>
-          <div class="bar-cap"><span>เวลาของท่านี้</span><span id="limbs"></span></div>
+          <div class="bar-cap"><span id="poseLeft">เวลาของท่านี้</span><span id="limbs"></span></div>
         </div>
         <button type="button" class="quit" id="btnQuit">กลับไปตั้งค่า</button>
       </div>
@@ -241,7 +242,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
 <script>
 (function(){
   var COLS=10, ROWS=17, N=COLS*ROWS;
-  var HOLD=2, POSE_T=15, GAME_T=180, GRACE=0.3, RING=276.46;
+  var HOLD=2, GAME_T=180, GRACE=0.3, RING=276.46;
   var $=function(id){return document.getElementById(id)};
   var floor=$('floor'), tiles=[];
   for(var i=0;i<N;i++){
@@ -261,6 +262,8 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
   function cheb(a,b){return Math.max(Math.abs(col(a)-col(b)),Math.abs(row(a)-row(b)))}
 
   function levelFor(n){return n<3?1:(n<7?2:3)}
+  /* seconds allowed per pose: shrinks each phase to raise the pressure */
+  function limitFor(lvl,strict){return strict?8:(lvl===1?15:(lvl===2?12:10))}
 
   function pick(taken,pts,ac,ar,size,n,minD){
     var tries=0;
@@ -362,7 +365,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
           }
       }
     }
-    return {lvl:lvl,strict:strict,cross:crossOut,targets:targets,reds:reds,anchors:anchors,t:0,hold:0,grace:0};
+    return {lvl:lvl,strict:strict,cross:crossOut,targets:targets,reds:reds,anchors:anchors,limit:limitFor(lvl,strict),tickAt:3,t:0,hold:0,grace:0};
   }
 
   function isBad(i){var p=S.pose; return !!p&&!p.targets.has(i)&&(p.reds.has(i)||p.strict)}
@@ -467,6 +470,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
     else if(lvl===3&&prev&&prev.lvl===3&&!S.seen.chain){S.seen.chain=1; tip='อย่าปล่อยจุดขาว! ย้ายเฉพาะจุดสีใหม่';}
     else if(lvl===3&&!S.seen.l3){S.seen.l3=1; tip='จุดห่างขึ้น ใช้สองมือสองเท้า';}
     else if(lvl===2&&!S.seen.l2){S.seen.l2=1; tip='เท้าไม่พอ ใช้มือช่วย! และห้ามแตะช่องแดง';}
+    if(!tip&&prev&&S.pose.limit<prev.limit) tip='เร็วขึ้น! เหลือท่าละ '+S.pose.limit+' วินาที';
     if(tip) say(tip,'warn',4); else if(lead) say(lead.t,lead.k);
     paint();
   }
@@ -474,7 +478,7 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
     var p=S.pose; beep(880,0.2);
     if(S.phase==='tutorial'){ S.phase='count'; S.count=3; S.pose=null; paint(); say('เข้าใจแล้ว! เตรียมตัว','good',3); return; }
     var mult=1+Math.min(S.combo,8)*0.25;
-    var gain=Math.round((p.targets.size*10+Math.round(Math.max(0,POSE_T-p.t)*4))*mult);
+    var gain=Math.round((p.targets.size*10+Math.round(Math.max(0,1-p.t/p.limit)*60))*mult);
     S.score+=gain; S.cleared++; S.combo++; S.best=Math.max(S.best,S.combo);
     nextPose(p,{t:'ผ่าน! +'+gain,k:'good'});
   }
@@ -508,7 +512,10 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
     mid.textContent=left>0?('เหลือ '+left+' จุด'):(bad?'ออกจากช่องแดง':'ค้างไว้!');
     fill.setAttribute('stroke-dashoffset',(RING*(1-Math.min(1,p.hold/HOLD))).toFixed(1));
     fill.style.stroke=bad?'var(--deny)':'var(--go)';
-    $('poseBar').style.width=(S.phase==='play'?Math.min(100,p.t/POSE_T*100):0)+'%';
+    var rem=Math.max(0,p.limit-p.t), pb=$('poseBar');
+    pb.style.width=(S.phase==='play'?Math.min(100,p.t/p.limit*100):0)+'%';
+    pb.className=(S.phase==='play'&&rem<=3)?'hot':'';
+    $('poseLeft').textContent=S.phase==='play'?('ท่านี้เหลือ '+Math.ceil(rem)+' วินาที (ท่าละ '+p.limit+')'):'ท่าสอน ไม่จับเวลา';
     if(p.strict){rule.className='rule r3'; rule.textContent='แตะได้เฉพาะจุดเป้าหมาย';}
     else if(p.reds.size){rule.className='rule r2'; rule.textContent='ห้ามแตะช่องแดง';}
     else{rule.className='rule'; rule.textContent='ยืนช่องอื่นได้';}
@@ -529,7 +536,8 @@ h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0;letter-spa
       if(S.phase==='play'){ p.t+=dt; S.timeLeft-=dt; }
       if(p.hold>=HOLD) passPose();
       else if(S.phase==='play'&&S.timeLeft<=0) endGame();
-      else if(S.phase==='play'&&p.t>=POSE_T) timeoutPose();
+      else if(S.phase==='play'&&p.t>=p.limit) timeoutPose();
+      else if(S.phase==='play'&&p.limit-p.t<=p.tickAt){ p.tickAt--; beep(520,0.05); }
     }
     hud(dt);
     requestAnimationFrame(tick);
