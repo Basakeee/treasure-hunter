@@ -105,6 +105,16 @@ table{border-collapse:collapse;font-size:15px}
 .legend i{display:block;width:20px;height:20px;border-radius:3px;box-shadow:0 0 0 2px var(--stage)}
 /* the designer's note reads like a scrap pinned to the map */
 .note{background:var(--note);border:2px dashed var(--gold);border-radius:6px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+/* chest type cards */
+.chests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ccard{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:start;background:var(--stage);color:var(--stage-fg);border-radius:6px;padding:16px;box-shadow:0 0 0 2px #7a5310, 0 0 0 4px var(--gold)}
+.ccard>div{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ccard h3{color:#e8b93e;font-size:18px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ccard p{font-size:14.5px;line-height:1.55}
+.ccard strong{color:#f0cf6e}
+.chest{width:84px;height:auto;display:block}
+.tag{font-size:11.5px;font-weight:600;color:var(--stage-muted);border:1px solid var(--stage-line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+@media (max-width:700px){.chests{grid-template-columns:minmax(0,1fr)}}
 /* projector mock: always a dark screen */
 .proj{background:var(--stage);color:var(--stage-fg);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px;width:310px;max-width:100%;box-shadow:0 0 0 2px #7a5310, 0 0 0 4px var(--gold)}
 .prow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -295,6 +305,85 @@ table{border-collapse:collapse;font-size:15px}
     <li>หีบที่หนีออกจากก้าวล่าสุดทำให้ทีมต้องวางแผนว่าจะเหยียบจากด้านไหนก่อน เพื่อไล่หีบไปในทิศทางที่ต้องการ</li>
     <li>ในขั้นแรกหีบจะไม่ขยับ เพื่อให้ผู้เล่นได้เรียนรู้วิธีเล่นก่อน</li>
     <li>ใน Cross Lane จำนวนสมบัติเริ่มที่ทีมละ 3 ชิ้น และเพิ่มให้ทีมที่แพ้รอบ ดังนั้นยิ่งเล่นไปหลายรอบ จำนวนสมบัติที่ต้องหาในแต่ละรอบก็จะยิ่งมากขึ้น</li>
+  </ul>
+</section>
+
+<section id="chests">
+  <h2><span class="n">◆</span>ชนิดของหีบสมบัติ</h2>
+  <p>ในเกมมีหีบสมบัติ 4 ชนิด ซึ่งแตกต่างกันที่วิธีการขยับ โดยหีบชนิดที่ขยับได้มากขึ้นจะปรากฏในขั้นที่สูงขึ้นตามตารางในหัวข้อที่ 7 และในแต่ละช่วงของเกมจะมีหีบเพียงชนิดเดียว</p>
+  <div class="chests">
+    <article class="ccard">
+      <svg class="chest" viewBox="0 0 104 100" role="img" aria-label="หีบหลับ">
+  <text x="76" y="26" font-size="22" font-weight="700" fill="#f5eedd" font-family="sans-serif">z</text><text x="90" y="14" font-size="14" font-weight="700" fill="#f5eedd" font-family="sans-serif">z</text>
+  <path d="M14 46c0-14 10-24 24-24h24c14 0 24 10 24 24z" fill="#8a5a22" stroke="#2b1c0c" stroke-width="3"/>
+  <rect x="14" y="46" width="72" height="38" rx="3" fill="#6f4517" stroke="#2b1c0c" stroke-width="3"/>
+  <path d="M30 23v61M70 23v61" stroke="#e8b93e" stroke-width="7"/>
+  <path d="M14 46h72" stroke="#2b1c0c" stroke-width="3"/>
+  <rect x="42" y="40" width="16" height="18" rx="3" fill="#e8b93e" stroke="#2b1c0c" stroke-width="2.5"/>
+  <circle cx="50" cy="48" r="2.6" fill="#2b1c0c"/>
+</svg>
+      <div>
+        <h3>หีบหลับ <span class="tag">ขั้น 1</span> <span class="tag">สีค้าง 10 วินาที</span></h3>
+        <p><strong>การขยับ</strong> หีบจะอยู่กับที่ตลอด ไม่ขยับไปไหน</p>
+        <p><strong>วิธีรับมือ</strong> เมื่อช่องที่เหยียบเป็นสีเขียวแล้ว ผู้เล่นเหยียบล้อมรอบตำแหน่งนั้นได้เลย หีบชนิดนี้ใช้สอนวิธีเล่นให้ผู้เล่นใหม่</p>
+      </div>
+    </article>
+    <article class="ccard">
+      <svg class="chest" viewBox="0 0 104 100" role="img" aria-label="หีบเดินได้">
+  <path d="M30 84v10h-8M70 84v10h8" fill="none" stroke="#f0cf6e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M14 46c0-14 10-24 24-24h24c14 0 24 10 24 24z" fill="#8a5a22" stroke="#2b1c0c" stroke-width="3"/>
+  <rect x="14" y="46" width="72" height="38" rx="3" fill="#6f4517" stroke="#2b1c0c" stroke-width="3"/>
+  <path d="M30 23v61M70 23v61" stroke="#e8b93e" stroke-width="7"/>
+  <path d="M14 46h72" stroke="#2b1c0c" stroke-width="3"/>
+  <rect x="42" y="40" width="16" height="18" rx="3" fill="#e8b93e" stroke="#2b1c0c" stroke-width="2.5"/>
+  <circle cx="50" cy="48" r="2.6" fill="#2b1c0c"/>
+</svg>
+      <div>
+        <h3>หีบเดินได้ <span class="tag">ขั้น 2</span> <span class="tag">สีค้าง 8 วินาที</span></h3>
+        <p><strong>การขยับ</strong> หีบจะขยับ 1 ช่องไปในทิศทางสุ่ม ทุกครั้งที่ทีมเหยียบครบ 3 ก้าว</p>
+        <p><strong>วิธีรับมือ</strong> ตำแหน่งที่หาไว้จะคลาดเคลื่อนได้ ผู้เล่นจึงควรล้อมให้วงกว้างขึ้นเล็กน้อย หรือปิดวงให้เสร็จก่อนที่หีบจะขยับ</p>
+      </div>
+    </article>
+    <article class="ccard">
+      <svg class="chest" viewBox="0 0 104 100" role="img" aria-label="หีบขี้ตกใจ">
+  <path d="M30 84v10h-8M70 84v10h8" fill="none" stroke="#f0cf6e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="82" y="28" font-size="30" font-weight="700" fill="#e2594c" font-family="sans-serif">!</text>
+  <path d="M14 46c0-14 10-24 24-24h24c14 0 24 10 24 24z" fill="#8a5a22" stroke="#2b1c0c" stroke-width="3"/>
+  <rect x="14" y="46" width="72" height="38" rx="3" fill="#6f4517" stroke="#2b1c0c" stroke-width="3"/>
+  <path d="M30 23v61M70 23v61" stroke="#e8b93e" stroke-width="7"/>
+  <path d="M14 46h72" stroke="#2b1c0c" stroke-width="3"/>
+  <rect x="42" y="40" width="16" height="18" rx="3" fill="#e8b93e" stroke="#2b1c0c" stroke-width="2.5"/>
+  <circle cx="50" cy="48" r="2.6" fill="#2b1c0c"/>
+</svg>
+      <div>
+        <h3>หีบขี้ตกใจ <span class="tag">ขั้น 3</span> <span class="tag">สีค้าง 7 วินาที</span></h3>
+        <p><strong>การขยับ</strong> หีบจะหนีออกห่างจากก้าวล่าสุด 1 ช่อง ทุกครั้งที่ทีมเหยียบครบ 2 ก้าว</p>
+        <p><strong>วิธีรับมือ</strong> ผู้เล่นกำหนดทิศทางที่หีบหนีได้จากตำแหน่งที่เหยียบ จึงควรเหยียบจากด้านที่อยู่ตรงข้ามกับขอบหรือมุมสนาม เพื่อไล่หีบเข้าไปติดมุม</p>
+      </div>
+    </article>
+    <article class="ccard">
+      <svg class="chest" viewBox="0 0 104 100" role="img" aria-label="หีบสายฟ้า">
+  <path d="M30 84v10h-8M70 84v10h8" fill="none" stroke="#f0cf6e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 2 78 22h9l-5 16 16-22h-9z" fill="#ffd43b" stroke="#7a5310" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M14 46c0-14 10-24 24-24h24c14 0 24 10 24 24z" fill="#8a5a22" stroke="#2b1c0c" stroke-width="3"/>
+  <rect x="14" y="46" width="72" height="38" rx="3" fill="#6f4517" stroke="#2b1c0c" stroke-width="3"/>
+  <path d="M30 23v61M70 23v61" stroke="#e8b93e" stroke-width="7"/>
+  <path d="M14 46h72" stroke="#2b1c0c" stroke-width="3"/>
+  <rect x="42" y="40" width="16" height="18" rx="3" fill="#e8b93e" stroke="#2b1c0c" stroke-width="2.5"/>
+  <circle cx="50" cy="48" r="2.6" fill="#2b1c0c"/>
+</svg>
+      <div>
+        <h3>หีบสายฟ้า <span class="tag">ขั้น 4</span> <span class="tag">สีค้าง 6 วินาที</span></h3>
+        <p><strong>การขยับ</strong> หีบจะหนีออกห่างจากก้าวล่าสุด 2 ช่อง ทุกครั้งที่ทีมเหยียบครบ 2 ก้าว</p>
+        <p><strong>วิธีรับมือ</strong> หีบหนีเร็วกว่าที่คนเดียวจะล้อมทัน ทีมจึงควรเหยียบกั้นทางหนีไว้ก่อน เพราะหีบผ่านช่องที่ติดสีไม่ได้ แล้วจึงบีบวงเข้าไป</p>
+      </div>
+    </article>
+  </div>
+  <h3>สิ่งที่หีบทุกชนิดมีเหมือนกัน</h3>
+  <ul>
+    <li>ถ้าผู้เล่นเหยียบโดนช่องที่หีบอยู่ หีบจะกระโดดหนีไป 3–4 ช่อง</li>
+    <li>หีบเดินผ่านช่องที่ยังติดสีอยู่ไม่ได้ และออกนอกขอบสนามไม่ได้</li>
+    <li>หีบจะขยับตามจำนวนก้าวของทีม ไม่ได้ขยับตามเวลา ดังนั้นถ้าทีมหยุดเหยียบเพื่อวางแผน หีบก็จะหยุดอยู่กับที่</li>
+    <li>หีบทุกชนิดให้คะแนนเท่ากัน คือ 100 คะแนนใน Single Lane และ 1 แต้มใน Cross Lane</li>
+    <li>บนพื้น LED หีบทุกชนิดจะแสดงเป็นสีขาวเมื่อขุดเจอ ส่วนชนิดของหีบจะแสดงบนจอ Projector</li>
   </ul>
 </section>
 
